@@ -1,0 +1,792 @@
+realizadoAte?'· projeção':'· realizado'}<br>Saldo ${fmt(FLUXO.saldo[i])}${i>=9?`<br><span style=\"color:#F2A497\">Sem a 16ª (vídeo): ${fmt(risk[i])}<\/span>`:''}`));\n    r.addEventListener('mouseleave', hideTip);\n  });\n}\n\nfunction renderFluxoTable(){\n  const t = document.getElementById('fluxoTable');\n  const contr = new Array(12).fill(0);\n  RECEB.filter(r=>r.ano===2026).forEach(r=>contr[r.mes-1]+=r.valor);\n  const outras = FLUXO.entradas.map((v,i)=>v-contr[i]);\n  const c1 = new Array(12).fill(0), c2 = new Array(12).fill(0);\n  RECEB.filter(r=>r.ano===2026).forEach(r=>{ (r.c==='c1'?c1:c2)[r.mes-1]+=r.valor; });\n  const S = a => a.reduce((s,v)=>s+v,0);\n  const cls = i => i>FLUXO.realizadoAte ? 'proj' : '';\n  const row = (lab, arr, extra='', total=true, rcls='') => `<tr class=\"${rcls}\"><td>${lab}<\/td>${arr.map((v,i)=>`<td class=\"${cls(i)} ${extra}\">${Math.abs(v)>0.5?fmtK(v).replace('R$ ',''):'<span class=\"dim\">—<\/span>'}<\/td>`).join('')}<td>${total?fmtK(S(arr)).replace('R$ ',''):''}<\/td><\/tr>`;\n  let h = `<thead><tr><th>R$<\/th>${MESES.map((mm,i)=>`<th>${mm}${i>FLUXO.realizadoAte?'*':''}<\/th>`).join('')}<th>Total<\/th><\/tr><\/thead><tbody>`;\n  h += row('Entradas', FLUXO.entradas, '', true, 'l0');\n  h += row('Contrato original (Fase 1)', c1, '', true, 'l1');\n  h += row('4º Aditivo (Fase 2)', c2, '', true, 'l1');\n  h += row('Rendimentos e outras entradas', outras, '', true, 'l1');\n  h += row('Saídas', FLUXO.saidas, '', true, 'l0');\n  h += row('Resultado do mês', FLUXO.entradas.map((v,i)=>v-FLUXO.saidas[i]), '', true, 'l1');\n  h += `<tr class=\"total\"><td>Saldo acumulado<\/td>${FLUXO.saldo.map((v,i)=>`<td class=\"${cls(i)}\">${fmtK(v).replace('R$ ','')}<\/td>`).join('')}<td><\/td><\/tr>`;\n  h += `<tr class=\"note-row\"><td colspan=\"14\">* Projeção. Valores em R$ mil/mi. Saídas de out–dez = orçamento a executar (comprometido + saldo) distribuído pela planilha.<\/td><\/tr><\/tbody>`;\n  t.innerHTML = h;\n\n  const pend27 = RECEB.filter(r=>r.ano===2027).reduce((s,r)=>s+r.valor,0);\n  document.getElementById('reserveCards').innerHTML = `\n    <div class=\"card mini\"><div class=\"k-label\">Saldo projetado dez/2026<\/div><div class=\"k-val\" style=\"color:var(--river)\">${fmt(FLUXO.saldo[11])}<\/div><div class=\"k-sub\">= reserva contrato 1 + reserva contrato 2<\/div><\/div>\n    <div class=\"card mini\"><div class=\"k-label\">Reservas<\/div><div class=\"k-sub\" style=\"font-size:12.5px;line-height:1.8;color:var(--text)\">Finalização contrato 1 <b style=\"float:right\">${fmt(FLUXO.reservaC1)}<\/b><br>Contrato 2 (aditivo) <b style=\"float:right\">${fmt(FLUXO.reservaC2)}<\/b><\/div><div class=\"k-sub\">Contrato 2 ainda sem previsão de despesas<\/div><\/div>\n    <div class=\"card mini\"><div class=\"k-label\">A receber em 2027<\/div><div class=\"k-val\" style=\"color:var(--gold)\">${fmt(pend27)}<\/div><div class=\"k-sub\">${fmt(380000)} contrato 1 · ${fmt(pend27-380000)} aditivo<\/div><\/div>`;\n}\n\n// =====================================================================\n// 06 ANÁLISES\n// =====================================================================\nfunction renderAnalysis(){\n  const forn = {};\n  MXM.filter(r=>r.forn && !/Salários|IOF|IR apl/.test(r.forn)).forEach(r=>{ forn[r.forn]=(forn[r.forn]||0)+r.real+r.comp; });\n  const top = Object.entries(forn).sort((a,b)=>b[1]-a[1]).slice(0,7);\n  const tmax = top[0][1];\n  const consult = MXM.filter(r=>r.conta==='Consultoria Especializada');\n  const consultOrc = consult.reduce((s,r)=>s+r.orc,0);\n  const consultSaldo = consult.reduce((s,r)=>s+r.saldo,0);\n  const cards = [\n    { cls:'risk', label:'risco · receita 2026',\n      title:'Aditivo: primeira parcela recebida (R$ 85 mil); vídeo segue pendente',\n      body:`<p>O <span class=\"fg\">Produto 15<\/span> (${fmt(85000)}) foi creditado em 10/11/2026 — a primeira parcela recebida do 4º Aditivo, com cerca de 10 dias de atraso sobre o mês planejado. O <span class=\"fg\">vídeo institucional<\/span> (${fmt(30000)}), também previsto para outubro, segue sem entrega desde o prazo de 30/09.<\/p><p>Os Produtos 17 e 18 (mobiliário, ${fmt(75000)}) estão entregues e dependem da autorização da SEDUC para emissão das notas. O <span class=\"fg\">Produto 19<\/span> (${fmt(180000)}, o maior do aditivo) venceu em 11/11. Se o vídeo ficar para 2027, o saldo de dez/2026 cai de <span class=\"fg\">${fmt(532851)}<\/span> para <span class=\"fg\">${fmt(502851)}<\/span>.<\/p>` },\n    { cls:'watch', label:'atenção · contrato 1',\n      title:'Os últimos R$ 380 mil do contrato original passaram para 2027',\n      body:`<p>As <span class=\"fg\">Entregas Físicas de Acessibilidade<\/span> (R$ 360 mil) e o <span class=\"fg\">Relatório Final<\/span> do Eixo Museológico (R$ 20 mil) estão vencidos desde 12/09/2025. Dependem da obra física, fora do controle direto da consultoria.<\/p><p>A planilha mantém <span class=\"fg\">${fmt(342851)}<\/span> reservados para a finalização do contrato 1, o que dá cobertura de caixa ao custo remanescente enquanto o recebimento não ocorre.<\/p>` },\n    { cls:'info', label:'concentração · despesas',\n      title:`Consultoria Especializada responde por ${pct(consultOrc,D.orc).toFixed(0)}% do orçamento 2026`,\n      body:`<p><span class=\"fg\">${fmt(consultOrc)}<\/span> orçados no centro de custo Financeiro DIR. Desse valor, <span class=\"fg\">${fmt(consultSaldo)}<\/span> ainda estão sem fornecedor, o que corresponde a ${pct(consultSaldo,D.saldo).toFixed(0)}% de todo o saldo a executar. É a linha que mais pesa nas saídas projetadas de out–dez.<\/p><p>Em seguida vêm a <span class=\"fg\">Coordenação IDG<\/span> (R$ 245 mil: R$ 190 mil realizados e R$ 55 mil comprometidos) e os <span class=\"fg\">Tributos sobre Receitas<\/span> (R$ 191,5 mil, cerca de 12,6% das parcelas do contrato 1 recebidas em 2026).<\/p>` },\n    { cls:'info', label:'fornecedores · 2026',\n      title:'Principais fornecedores (realizado + comprometido)',\n      body:`<ul class=\"rank\">${top.map(([n,v])=>`<li><span class=\"nm\">${esc(n)}<\/span><span class=\"vl\">${fmt(v)}<\/span><span class=\"bb\"><span style=\"width:${v/tmax*100}%\"><\/span><\/span><\/li>`).join('')}<\/ul>` },\n    { cls:'ok', label:'estabilidade · caixa',\n      title:'Caixa positivo em todos os meses de 2026',\n      body:`<p>O menor saldo do ano foi <span class=\"fg\">${fmt(76889)}<\/span> em março, antes da entrada de R$ 1,25 mi em abril. O pico foi de <span class=\"fg\">${fmt(1418993)}<\/span> em junho. A queda do 2º semestre reflete a execução do orçamento sem novas parcelas relevantes do contrato 1.<\/p>` },\n    { cls:'ok', label:'conciliação · contrato 1',\n      title:'Contrato original conciliado: R$ 2,5 mi em produtos, R$ 2,12 mi recebidos',\n      body:`<p>A planilha de controle corrigiu o valor do <span class=\"fg\">Mapeamento de Repertório<\/span> para R$ 200 mil (antes R$ 250 mil). Com isso, os 14 entregáveis somam <span class=\"fg\">${fmt(2500000)}<\/span>, o lote de abr/2026 fecha em R$ 1,25 mi e a diferença de R$ 50 mil deixa de existir.<\/p><p>Ainda há ajustes na planilha: o total “Recebido” do Eixo Museológico mostra R$ 1.200.000, mas os itens pagos somam R$ 1.150.000; e três NFs pagas em 2026 aparecem com data de 2025 (Capacitação, Marca e Relatório Final de Gestão).<\/p>` },\n  ];\n  document.getElementById('analysisGrid').innerHTML = cards.map(c=>`<div class=\"card a-card\"><div class=\"a-label ${c.cls}\">${c.label}<\/div><h3>${c.title}<\/h3>${c.body}<\/div>`).join('');\n}\n\n// =====================================================================\n// RENDER\n// =====================================================================\nfunction setFase(f){\n  currentFase = f;\n  document.querySelectorAll('#faseFilter .pill').forEach(p => p.classList.toggle('active', p.dataset.fase === f));\n  renderResumo(); renderLedger();\n}\ndocument.getElementById('statusFilter').addEventListener('click', e => {\n  const b = e.target.closest('.pill'); if(!b) return;\n  currentStatus = b.dataset.status;\n  document.querySelectorAll('#statusFilter .pill').forEach(p => p.classList.toggle('active', p === b));\n  renderLedger();\n});\n\nrenderResumo(); renderLedger();\n<\/script>\n<\/body>\n<\/html>\n";
+const N04P=[
+   {p:"1ª",d:"nov/2026",pg:"dez/2026",m:0,v:1000000,t:"Assinatura do contrato",
+    c:[],note:"Nenhuma contrapartida nesta parcela. Deixar prontos os perfis do Museu e a página no site do idg com as marcas, cobrados na 2ª parcela.",
+    pr:["Assinatura do contrato (30/11/2026)"]},
+   {p:"2ª",d:"dez/2026",pg:"jan/2027",m:1,v:27114000,t:"Início do projeto",
+    c:[["1","1","perfil","Marcas da Petrobras e do Governo do Brasil em destaque no perfil do Museu no Instagram","Print do perfil + link"],
+       ["2","1","perfil","Marcas em destaque no perfil do Museu no LinkedIn","Print do perfil + link"],
+       ["3","1","página","Marcas em destaque na página do Museu no site do idg","Print da página + link"]],
+    pr:["Cronograma mestre integrado de implantação, com a entrega das contrapartidas","Termo de Cessão de Uso do imóvel da Rua do Passeio, 90","Relatório de mobilização, com equipes de arquitetura, expografia e conteúdo contratadas","Termo de Abertura do Projeto (TAP)","Minuta de funcionamento do Comitê Consultivo Estratégico"]},
+   {p:"3ª",d:"jun/2027",pg:"jul/2027",m:7,v:14000000,t:"Projetos executivos",
+    c:[["4","1","assento","Representante da Petrobras com assento permanente no Comitê Consultivo Estratégico","Documento de composição do Comitê"],
+       ["5","1","painel","Marcas em destaque no painel da fachada do canteiro de obras","Relatório fotográfico com data"]],
+    pr:["Projetos executivos de arquitetura e complementares do imóvel principal","Documento formal de composição do Comitê Consultivo Estratégico"]},
+   {p:"4ª",d:"dez/2027",pg:"jan/2028",m:13,v:14000000,t:"Obras",
+    c:[["6","∞","todo o período","Marcas nos tapumes da obra, com conteúdo do Museu, durante todas as obras","Relatório fotográfico com data"]],
+    pr:["Projetos executivos de arquitetura e complementares do imóvel principal"]},
+   {p:"5ª",d:"fev/2028",pg:"mar/2028",m:15,v:2886000,t:"Início das obras",
+    c:[["7","1","release","Release à imprensa sobre o início das obras, citando os patrocinadores","Cópia do release + clipping"],
+       ["8","1","post","Post no Instagram sobre o início das obras","Print + link + métricas"],
+       ["9","1","post","Post no LinkedIn sobre o início das obras","Print + link + métricas"]],
+    pr:["Projetos executivos de arquitetura e complementares do imóvel anexo"]},
+   {p:"6ª",d:"mai/2028",pg:"jun/2028",m:18,v:3000000,t:"Expografia e curadoria",
+    c:[["10","1","ativação","Direito de ativação da Petrobras no espaço do Museu durante as obras, com possível uso da Arena no Passeio Público","Declaração + relatório da ação"]],
+    pr:["Projeto executivo da expografia da exposição de longa duração","Projeto curatorial"]},
+   {p:"7ª",d:"ago/2028",pg:"set/2028",m:21,v:3000000,t:"Conteúdo e comunicação",
+    c:[["11","3","peças/evento","Marcas em banner ou backdrop, slides e folder do Museu em eventos do setor","Relatório fotográfico ou digital"],
+       ["12","1","post/evento","Post no Instagram sobre a presença do Museu em eventos do setor","Print + link + métricas"],
+       ["13","1","post/evento","Post no LinkedIn sobre a presença do Museu em eventos do setor","Print + link + métricas"],
+       ["14","1","estande/evento","Marcas no estande do Museu na ROG.e e em outros eventos de energia","Relatório fotográfico com evento e data"]],
+    pr:["Pacote de conteúdos expositivos","Plano de comunicação e identidade visual do Museu","Diretrizes para seleção da organização social gestora"]},
+   {p:"8ª",d:"dez/2028",pg:"jan/2029",m:25,v:3000000,t:"Obras do prédio principal",
+    c:[["15","1","cápsula","Cápsula Expográfica no prédio do Museu, com conteúdo definido em conjunto","Relatório com fotos e período"]],
+    pr:["Obras civis do prédio principal concluídas e ambientes liberados para montagem","Evento teste"]},
+   {p:"9ª",d:"fev/2029",pg:"mar/2029",m:27,v:3000000,t:"Testes e protótipos",
+    c:[["16","—","conforme ações","Participação da Petrobras em ações de imprensa sobre a Cápsula Expográfica","Relatório + clipping"]],
+    pr:["Registro dos testes e protótipos de conteúdo e expografia","Obras civis do prédio anexo concluídas","Até o mês 28: plano de mídia atualizado e reapresentado à Petrobras"]},
+   {p:"10ª",d:"abr/2029",pg:"mai/2029",m:29,v:3000000,t:"Fabricação",
+    c:[["17","12","publicações","Publicações no Instagram sobre a abertura, com as marcas","Relatório com links, datas e métricas"],
+       ["18","12","publicações","Publicações no LinkedIn sobre a abertura, com as marcas","Relatório com links, datas e métricas"]],
+    pr:["Estruturas e mobiliário expográfico fabricados e pré-montados","Planejamento da transição da operação para a OS"]},
+   {p:"11ª",d:"set/2029",pg:"out/2029",m:34,v:3000000,t:"Inauguração",star:1,
+    c:[["19","2","anúncios","Anúncios no metrô do Rio","Fotos com estação, período e data","Plano: 6 circuitos, cerca de 60 faces · R$ 1,05 mi"],
+       ["20","2","peças","Peças nas estações do VLT","Fotos com estação, período e data","Plano: 5 circuitos · R$ 500 mil"],
+       ["21","2","anúncios","Anúncios em totens urbanos","Fotos com local, período e data","Plano: 5 circuitos, cerca de 100 totens · R$ 400 mil"],
+       ["22","1","painel","Painel permanente de agradecimento aos fundadores, com destaque à Petrobras","Relatório fotográfico"],
+       ["23","12","meses","Naming rights do terraço ou do auditório","Documento + fotos da aplicação"],
+       ["24","3","aplicações","Marcas no evento de abertura: convites digitais, backdrop e tela de abertura","Relatório com peças e fotos"],
+       ["25","1","menção","Menção à Petrobras e ao Governo do Brasil na cerimônia de abertura","Cópia do cerimonial"],
+       ["26","1","post","Post no Instagram sobre a cerimônia de abertura","Print + link + métricas"],
+       ["27","1","post","Post no LinkedIn sobre a cerimônia de abertura","Print + link + métricas"]],
+    pr:["Evento de pré-abertura","Relatório de visitas experimentais do período de teste","Organização social contratada e 100% embarcada na operação","Aprovação do Corpo de Bombeiros para os imóveis principal e anexo","Evento de inauguração"]},
+   {p:"12ª",d:"nov/2029",pg:"dez/2029",m:36,v:3000000,t:"Operação inicial",
+    c:[["28","20","visitas","Visitas mediadas exclusivas, para até 20 pessoas cada, nos 12 meses após a inauguração","Cronograma, fotos e listas de presença"],
+       ["29","100","convites","Convites para cada pré-abertura de exposição nos 12 meses após a inauguração","Declaração + fotos"],
+       ["30","2","masterclasses","Masterclasses corporativas exclusivas para equipes da Petrobras","Programação + fotos"],
+       ["31","—","conforme interesse","Ações conjuntas de divulgação com a Petrobras","Relatório ou declaração"],
+       ["32","12","publicações/ano","Publicações no Instagram nos 12 meses após a inauguração","Prints + links + métricas"],
+       ["33","12","publicações/ano","Publicações no LinkedIn nos 12 meses após a inauguração","Prints + links + métricas"],
+       ["34","—","ações","Sustentabilidade ambiental: materiais de baixo impacto, educação ambiental e destinação responsável","Relatório descritivo + fotos"],
+       ["35","—","ações","Impacto social: mão de obra local e ações abertas à comunidade","Relatório descritivo + fotos"],
+       ["36","—","recursos","Acessibilidade: audiodescrição, legendas, Braille, rampas e banheiros adaptados","Relatório descritivo + fotos"],
+       ["37","—","ações","Diversidade, equidade e inclusão: formação profissional e acesso facilitado","Relatório descritivo + fotos"],
+       ["38","—","programa","Ações formativas para mulheres, crianças e adolescentes","Relatório descritivo + fotos"]],
+    pr:["Operação inicial monitorada e gestão implantada","Relatório de mídia da campanha"]}
+  ];
+
+const N04FM=v=>v>=1e6?"R$ "+(v/1e6).toLocaleString("pt-BR",{maximumFractionDigits:3})+" mi":"R$ "+(v/1e3)+" mil";
+const N04PCT=v=>(v/80000000*100).toLocaleString("pt-BR",{maximumFractionDigits:1})+"%";
+function n04Svg(){
+  const X0=72,X1=1070,M=37,xm=m=>X0+(X1-X0)*m/M,F="inherit"; let h="";
+  [["2027",2],["2028",14],["2029",26]].forEach(([y,m])=>{h+=`<line x1="${xm(m)}" y1="14" x2="${xm(m)}" y2="190" stroke="#d6d4ce"/><text x="${xm(m)+6}" y="26" font-size="12" fill="#7c7b77">${y}</text>`;});
+  h+=`<text x="${xm(18)}" y="166" font-size="11" fill="#7c7b77">Campanha de mídia paga (indicativo)</text>`;
+  h+=`<rect x="${xm(18)}" y="172" width="${xm(28)-xm(18)-2}" height="12" fill="#e4e2dc"/><text x="${xm(18)+6}" y="181.5" font-size="9.5" fill="#7c7b77">canais próprios, obra e imprensa</text>`;
+  [["antecipado",28,32,"#a9a8a3"],["pré",32,34,"#555451"],["abertura",34,37,"#b4401f"]].forEach(p=>{h+=`<rect x="${xm(p[1])}" y="172" width="${xm(p[2])-xm(p[1])-2}" height="12" fill="${p[3]}"/><text x="${(xm(p[1])+xm(p[2]))/2}" y="181.5" text-anchor="middle" font-size="9.5" font-weight="600" fill="#fff">${p[0]}</text>`;});
+  h+=`<line x1="${X0-20}" y1="105" x2="${X1}" y2="105" stroke="#141414" stroke-width="1"/>`;
+  const mx=27114000;
+  N04P.forEach((x,i)=>{ const r=7+Math.sqrt(x.v/mx)*18,cx=xm(x.m)-(x.m===0?16:0);
+    h+=`<g class="nd" style="cursor:pointer" data-n04i="${i}"><circle cx="${cx}" cy="105" r="${r}" fill="${x.star?"#b4401f":"#141414"}"/><text x="${cx}" y="${105+(x.v>1e7?4.5:3.5)}" text-anchor="middle" font-size="${x.v>1e7?13:9.5}" font-weight="600" fill="#fff">${x.p}</text>`;
+    const up=i%2===0,ty=up?105-r-11:105+r+16;
+    h+=`<text x="${cx}" y="${ty}" text-anchor="middle" font-size="11" fill="#3b3b39">${x.d}</text></g>`; });
+  h+=`<text x="${xm(34)}" y="52" text-anchor="middle" font-size="11.5" font-weight="600" fill="#b4401f">Inauguração</text>`;
+  return `<svg viewBox="0 0 1100 200" role="img" aria-label="Régua de tempo de nov/2026 a dez/2029 com as 12 parcelas e as fases da campanha" style="font-family:inherit">${h}</svg>`;
+}
+function n04HTML(){
+  const cRow=c=>`<li class="cr"><div class="q"><b>${c[1]}</b><span>${c[2]}</span></div><div class="dsc"><span class="no">${c[0]}</span>${c[3]}${c[5]?`<em>${c[5]}</em>`:""}</div><div class="ev2">${c[4]}</div></li>`;
+  const nC=N04P.reduce((t,x)=>t+x.c.length,0), nP=N04P.reduce((t,x)=>t+x.pr.length,0);
+  return `<details class="blk fold ftbig n04" open><summary><span class="fold-pm"></span><h3>O que entregar em cada parcela do contrato Petrobras</h3></summary><div class="n04-h" style="margin-top:18px"><span class="n04-no">Contrato – entregas mês a mês <b>N04</b></span>
+    <p class="sub">Cada parcela tem dois lados: as contrapartidas que o patrocinador recebe e as entregas do projeto que liberam o pagamento. Abra um ou outro em cada parcela, ou clique num ponto da linha do tempo. Assinatura prevista em 30/11/2026; o pagamento ocorre cerca de 30 dias após o marco.</p></div>
+  <div class="regua">${n04Svg()}</div>
+  <div class="sum"><div><b>${N04P.length}</b><span>parcelas</span></div><div><b>${nC}</b><span>contrapartidas ao patrocinador</span></div><div><b>${nP}</b><span>entregas do projeto</span></div><div class="leg"><span><i class="lc"></i>Contrapartidas: o que o patrocinador recebe, com quantidade e comprovação</span><span><i class="lp"></i>Entregas do projeto: o que libera cada parcela</span></div></div>
+  <div class="allbar"><span>Ver:</span><button type="button" data-n04all="c">Todas as contrapartidas</button><button type="button" data-n04all="p">Todas as entregas do projeto</button><button type="button" data-n04all="none">Recolher</button></div>
+  <div class="tl2">${N04P.map((x,i)=>`<article class="row${x.star?" star":""}" data-i="${i}">
+    <div class="rh">
+      <div class="dt"><b>${x.d}</b><span>mês ${x.m} · pagamento ~${x.pg}</span></div>
+      <div class="ti"><span class="pn">${x.p} parcela</span><h4>${x.t}</h4><div class="vb"><i style="width:${x.v/80000000*100}%"></i></div></div>
+      <div class="n4mo"><b>${N04FM(x.v)}</b><span>${N04PCT(x.v)} do contrato</span></div>
+      <div class="bt">
+        <button type="button" class="xb c" data-k="c" aria-expanded="false" ${x.c.length?"":"disabled"}><span class="pl"></span><b>${x.c.length}</b> ${x.c.length===1?"contrapartida":"contrapartidas"}</button>
+        <button type="button" class="xb p" data-k="p" aria-expanded="false"><span class="pl"></span><b>${x.pr.length}</b> ${x.pr.length===1?"entrega do projeto":"entregas do projeto"}</button>
+      </div>
+    </div>
+    ${x.note?`<p class="nt">${x.note}</p>`:""}
+    <div class="panels">
+      <div class="pnl pc2"><div class="ph2">Contrapartidas ao patrocinador <span>quantidade · item do Anexo II · comprovação</span></div><ul>${x.c.map(cRow).join("")}</ul></div>
+      <div class="pnl pp"><div class="ph2">Entregas do projeto <span>Anexo I · evidência para liberar a parcela</span></div><ol>${x.pr.map(t=>`<li>${t}</li>`).join("")}</ol></div>
+    </div>
+  </article>`).join("")}</div>
+  <p class="cap">Meses estimados a partir da planilha de negociação das parcelas e do Anexo I. Números entre colchetes referem-se aos itens da Tabela de Contrapartidas (Anexo II). Fonte: Plano de Comunicação e Mídia do Museu do Petróleo.</p></details>`;
+}
+(function(){
+  const sync=row=>{row.querySelector(".xb.c").setAttribute("aria-expanded",row.classList.contains("xc"));row.querySelector(".xb.p").setAttribute("aria-expanded",row.classList.contains("xp"));};
+  document.addEventListener("click",e=>{
+    const n=e.target.closest(".n04"); if(!n) return;
+    const b=e.target.closest(".xb");
+    if(b){ if(b.disabled) return; const row=b.closest(".row"); row.classList.toggle(b.dataset.k==="c"?"xc":"xp"); sync(row); return; }
+    const a=e.target.closest("[data-n04all]");
+    if(a){ const k=a.dataset.n04all, rows=[...n.querySelectorAll(".row")];
+      if(k==="none"){ rows.forEach(r=>{r.classList.remove("xc","xp"); sync(r);}); n.querySelectorAll("[data-n04all]").forEach(o=>o.classList.remove("on")); return; }
+      const on=!a.classList.contains("on"), cls=k==="c"?"xc":"xp";
+      rows.forEach(r=>{ if(k==="c"&&!r.querySelector(".xb.c:not([disabled])")) return; r.classList.toggle(cls,on); sync(r); });
+      a.classList.toggle("on",on); return; }
+    const g=e.target.closest("g[data-n04i]");
+    if(g){ const row=n.querySelectorAll(".row")[+g.dataset.n04i]; if(row.querySelector(".xb.c:not([disabled])")) row.classList.add("xc"); row.classList.add("xp"); sync(row); row.scrollIntoView({behavior:"smooth",block:"start"}); }
+  });
+})();
+
+const N01META={"meta": [["Render da fachada do Automóvel Club do Brasil, na Rua do Passeio, com pedestres e árvores", "Fachada do Automóvel Club do Brasil, na Rua do Passeio. Render do projeto."], ["Render do novo anexo do museu, com fachada envidraçada e árvores em primeiro plano", "Novo anexo do museu. Render do projeto."], ["Render do hall de entrada, com escadaria, piso xadrez e instalação luminosa suspensa", "Hall de entrada"], ["Render de sala expositiva escura com moinho de vento, lenha e projeções de navio a vela", "Energias ao longo da história"], ["Render de sala imersiva com projeção do oceano e de uma plataforma de petróleo", "Plataforma em alto-mar"], ["Render do espaço com uma grande esfera luminosa que representa o Sol, ao lado do café", "Instalação do Sol, junto ao café"], ["Render da exposição temporária, com holograma de plataforma, mesas interativas e mapa geológico", "Exposição temporária"], ["Render do espaço educativo da nova ala, com mesas, estantes de livros e vista para as árvores", "Nova ala, educativo"], ["Render do terraço da nova ala, com vista para os Arcos da Lapa e o centro do Rio", "Nova ala, terraço"], ["Render da arena de eventos ao ar livre no Passeio Público, com estrutura metálica e arquibancada", "Arena de eventos no Passeio Público"]], "th": ["Fachada", "Novo anexo", "Hall de entrada", "Energias ao longo da história", "Plataforma em alto-mar", "Instalação do Sol, junto ao café", "Exposição temporária", "Nova ala, educativo", "Nova ala, terraço", "Arena de eventos no Passeio Público"]};
+const N01VIS="<div class=\"vis\" id=\"vis300\" hidden><div class=\"vis-h\"><b>Como chegamos aos 300 mil visitantes por ano</b><button type=\"button\" class=\"vis-x\" data-visx=\"1\" aria-label=\"Fechar\">×</button></div><div class=\"vis-b\">\n    <p>A estimativa cruza três referências: a visitação dos museus geridos pelo idg, o fluxo de pessoas que já circula no entorno e o lugar do Centro no roteiro cultural e turístico da cidade. Com entrada gratuita e programa educativo para escolas, o número funciona como um piso.</p>\n    <div class=\"vis-g\">\n      <div class=\"vis-c\"><i>01</i><h4>Museus geridos pelo idg</h4><ul><li>O Museu do Amanhã recebe cerca de <b>1 milhão de visitantes por ano</b> (mais de 8 milhões em 10 anos), e a Praça Mauá, mais de <b>10 milhões de pessoas por ano</b>; o Museu do Jardim Botânico, gratuito como o novo Museu, recebeu <b>170 mil visitantes</b> desde a abertura, em 2024; e o Museu das Amazônias, em Belém, <b>100 mil visitantes</b> nos dois primeiros meses.</li><li>A meta do novo Museu equivale a cerca de <b>30%</b> da visitação anual do Museu do Amanhã.</li></ul></div>\n      <div class=\"vis-c\"><i>02</i><h4>Transeuntes da região</h4><ul><li>A Linha 1 do metrô transporta cerca de <b>713 mil passageiros por dia útil</b>, com a estação Cinelândia a poucos passos do Museu.</li><li>O VLT soma cerca de <b>145 mil passageiros por dia útil</b>, com parada na Cinelândia.</li><li>Pontos de alto fluxo do Centro chegam a cerca de <b>940 mil impactos por semana</b>.</li></ul></div>\n      <div class=\"vis-c\"><i>03</i><h4>Turismo e circuito cultural</h4><ul><li>Na Cinelândia ficam o Theatro Municipal, a Biblioteca Nacional e o Museu Nacional de Belas Artes.</li><li>O Passeio Público, os Arcos da Lapa e a Sala Cecília Meireles completam um dos conjuntos históricos mais visitados da cidade.</li><li>O Museu se integra à revitalização do Centro, com programação também à noite e nos fins de semana.</li></ul></div>\n    </div>\n    <p class=\"vis-n\">Referências: dados de visitação do idg; médias de dia útil de metrô e VLT e medições de audiência informadas por operadores de mídia exterior.</p>\n  </div></div>";
+
+function n01HTML(){
+  const M=N01META.meta;
+  return `<section class="n01">
+  <div class="fk2">Descrição</div>
+  <details class="fold ftbig n01f" open><summary><span class="fold-pm"></span><h3>Museu do Petróleo</h3></summary><div style="margin-top:14px">
+  <div class="mhead">
+    <div class="kick">Rio de Janeiro</div>
+
+  </div>
+  <div class="mnum">
+    <div><b>5.208 m²</b><span>de área total</span></div>
+    <div><b>2.400 m²</b><span>de área expositiva</span></div>
+    <div><b>300 mil</b><span>visitantes por ano, como estimativa mínima</span><button type="button" class="vlink" aria-expanded="false">como chegamos a esse número ↓</button></div>
+    <div class="txt"><b>Edifício histórico</b><span>A antiga sede do Automóvel Club, tombada pelo INEPAC.</span></div>
+    <div><b>R$ 140,6 mi</b><span>valor do projeto</span></div>
+  </div>
+  ${N01VIS}
+  <div class="n01gal">
+    <figure class="mu-hero" aria-roledescription="carrossel">
+      <div class="mu-stage">
+        <button type="button" class="mu-nav prev" data-mu="-1" aria-label="Imagem anterior">‹</button><button type="button" class="mu-nav next" data-mu="1" aria-label="Próxima imagem">›</button>
+        ${M.map((x,k)=>`<img class="${k?"":"on"}" src="${IMG["mupg"+k]}" alt="${x[0]}" data-cap="${x[1]}">`).join("")}
+      </div>
+      <figcaption class="mu-cap">${M[0][1]}</figcaption>
+    </figure>
+    <div class="mu-thumbs">${N01META.th.map((n,k)=>`<button type="button" class="mu-th ${k?"":"on"}" data-mui="${k}" aria-label="${M[k][1]}"><img alt="" src="${IMG["mupg"+k]}"><span>${n}</span></button>`).join("")}</div>
+  </div>
+
+  </div></details>
+  </section>`;
+}
+(function(){
+  let t=null, hover=false;
+  const go=(root,n)=>{ const imgs=[...root.querySelectorAll(".mu-stage img")], btns=[...root.querySelectorAll(".mu-th")]; const i=(n+imgs.length)%imgs.length;
+    imgs.forEach((im,k)=>im.classList.toggle("on",k===i)); btns.forEach((b,k)=>b.classList.toggle("on",k===i)); root.dataset.i=i;
+    root.querySelector(".mu-cap").textContent=imgs[i].dataset.cap;
+    const th=root.querySelector(".mu-thumbs"), b=btns[i]; if(b){ const l=b.offsetLeft-th.offsetLeft, r=l+b.offsetWidth; if(l<th.scrollLeft||r>th.scrollLeft+th.clientWidth) th.scrollTo({left:l-8,behavior:"smooth"}); } };
+  document.addEventListener("click",e=>{ const root=e.target.closest(".n01"); if(!root) return;
+    const nav=e.target.closest("[data-mu]"); if(nav){ go(root,(+root.dataset.i||0)+(+nav.dataset.mu)); return; }
+    const th=e.target.closest("[data-mui]"); if(th){ go(root,+th.dataset.mui); return; }
+    const vl=e.target.closest(".vlink"); if(vl){ const v=root.querySelector("#vis300"); v.hidden=!v.hidden; vl.setAttribute("aria-expanded",!v.hidden); vl.textContent=v.hidden?"como chegamos a esse número ↓":"fechar explicação ↑"; return; }
+    if(e.target.closest("[data-visx]")){ root.querySelector("#vis300").hidden=true; const b=root.querySelector(".vlink"); b.setAttribute("aria-expanded","false"); b.textContent="como chegamos a esse número ↓"; }
+  });
+  let last=0;
+  document.addEventListener("mouseover",e=>{ hover=!!e.target.closest(".n01 .mu-stage"); });
+  document.addEventListener("mouseleave",()=>{ hover=false; });
+  document.addEventListener("click",e=>{ if(e.target.closest(".n01 [data-mu],.n01 [data-mui]")) last=Date.now(); },true);
+  setInterval(()=>{ const root=document.querySelector(".n01"); if(!root||hover||document.hidden||Date.now()-last<6000) return; go(root,(+root.dataset.i||0)+1); },2000);
+})();
+
+/* ---------- Matriz de priorização de iniciativas (modelo oficial IDG) ---------- */
+const PR_EIXOS=[
+  {n:"Impacto e Estratégia",p:40,c:"#A3195B",cr:[0,1,2,3]},
+  {n:"Sustentabilidade Financeira",p:30,c:"#2546B8",cr:[4,5,6]},
+  {n:"Viabilidade Operacional e Riscos",p:30,c:"#0C7A6E",cr:[7,8,9,10]}
+];
+const PR_CRIT=[
+  ["Alinhamento estratégico com o IDG",15,"Contribuição direta aos objetivos estratégicos do IDG",
+   ["Tema, público e território com pouca relação com as prioridades do IDG.","Alinhamento pontual ou indireto a um único eixo estratégico, sem conexão robusta com tema, público ou território prioritário.","Aderente à missão geral, mas não claramente conectado a focos ou territórios prioritários.","Alinhado a pelo menos dois dos três eixos (tema, público, território), sem cobrir os três.","Altamente alinhado: tema, público e território diretamente ligados aos eixos estratégicos do IDG."]],
+  ["Conexão com pautas e temas de interesse",10,"Grau de inovação e conexão com pautas atuais (clima, Amazônia, periferias etc.)",
+   ["Tema comum ou saturado, sem diferencial claro; descrição genérica.","Tema comum, com recorte pouco desenvolvido; diferencial frágil.","Tema conhecido, mas com algum recorte, abordagem ou combinação diferenciada.","Tema relevante e atual, com abordagem competente, mas sem recorte claramente original.","Proposta claramente inovadora, conectada a agendas emergentes (clima, Amazônia, periferias, diversidade, tecnologia)."]],
+  ["Visibilidade e fortalecimento da marca IDG",10,"Potencial de mídia, reputação e abertura de portas",
+   ["Foco restrito ou local, baixa probabilidade de projeção e pouco apelo comunicacional.","Baixo potencial de repercussão, restrito a públicos ou territórios muito específicos.","Referência regional ou em nichos específicos; gera alguma visibilidade relevante.","Bom potencial de repercussão regional ou nacional, sem garantia de projeção internacional.","Forte potencial de referência nacional ou internacional e de reforço da marca IDG."]],
+  ["Impacto social, cultural e ambiental",5,"Profundidade do impacto em públicos e territórios prioritários",
+   ["Impacto limitado, pouco estruturante, centrado em público restrito ou na imagem do proponente.","Impacto restrito, difuso ou pouco mensurável, com público reduzido.","Impacto relevante em públicos amplos, sem foco nítido em agendas estruturantes.","Impacto perceptível em público relevante, concentrado em uma única agenda ou território.","Forte impacto em públicos prioritários e em agendas estruturantes (educação, clima, Amazônia, periferias, ciência)."]],
+  ["Recursos já garantidos (CAPEX/OPEX)",12,"Percentual de recursos assegurados para implantação e operação",
+   ["Sem recursos confirmados para implantação e operação; cenário altamente incerto.","Recursos parcialmente identificados (menos de 40%), sem compromissos firmes.","Parte relevante do CAPEX encaminhada (cerca de 40% a 80%) e modelo de OPEX pensado, sem garantias firmes.","CAPEX majoritariamente encaminhado (60% a 80%) e OPEX com negociações avançadas, sem contrato.","Maior parte do CAPEX assegurada (mais de 80%) e OPEX com contratos firmados ou bem encaminhados."]],
+  ["Qualidade e flexibilidade da fonte",9,"Natureza das fontes de financiamento e grau de liberdade para alocação",
+   ["Dinheiro público, carimbado.","Misto de dinheiro público, leis de incentivo e patrocínios.","Recursos incentivados.","Mix de recursos incentivados e verba livre.","Verba livre, estável e flexível."]],
+  ["Contribuição para custos fixos e rateio",9,"Cobertura de área-meio, diretoria e margem para o IDG",
+   ["Recursos praticamente todos carimbados para investimento direto; não cobrem gestão nem área-meio.","Cobertura mínima de gestão e área-meio; margem praticamente simbólica.","Cobre parcialmente gestão e área-meio; alguma margem, mas limitada.","Cobre a maior parte da gestão e da área-meio, com margem moderada para o IDG.","Contempla claramente gestão, coordenação e área-meio, com rateio robusto para o IDG."]],
+  ["Prontidão da infraestrutura",10,"Sede, regularização e necessidade de CAPEX",
+   ["Sem local definido ou com entraves jurídicos graves.","Local identificado, mas com pendências jurídicas relevantes ou CAPEX significativo antes da operação.","Local em regularização ou negociação, com investimento moderado.","Sede praticamente definida e regularizada, com pequenas pendências ou intervenções pontuais.","Sede definida, regularizada, com poucas intervenções."]],
+  ["Sinergia territorial",8,"Aproveitamento de estruturas e equipes existentes ou nova praça estratégica",
+   ["Praça sem relação clara com a estratégia e com alto custo de entrada.","Praça com baixa sinergia com a estratégia territorial, custo de entrada moderado a alto.","Nova praça estratégica para o IDG.","Praça próxima ou com sinergia parcial, aproveitando parte da estrutura e da equipe.","Mesma praça ou território muito sinérgico; aproveita equipe e equipamentos atuais."]],
+  ["Complexidade e esforço organizacional",6,"Complexidade política, jurídica e operacional (quanto mais complexo, menor a nota)",
+   ["Alta complexidade política, jurídica e operacional.","Complexidade elevada: múltiplos stakeholders, governança pouco definida, risco relevante mas não crítico.","Complexidade moderada.","Complexidade moderada-baixa: poucos stakeholders relevantes, pequenos pontos de atenção.","Baixa complexidade: poucos stakeholders, governança simples."]],
+  ["Parcerias e governança",6,"Existência, qualidade e alinhamento de parceiros e arranjos de governança",
+   ["Ausência de parceiros, baixa atratividade ou parceiros problemáticos.","Parceiros potenciais mapeados, sem alinhamento demonstrado ou com histórico incerto.","Parceiros identificados, ainda em negociação ou sem papéis claros.","Parceiros âncora em negociação avançada, com bom histórico, sem contrato firmado.","Parceiros âncora definidos, alinhados, com papéis claros e bom histórico."]]
+];
+const PR_FX=[[2.8,"Descartar","#C0392B"],[4.6,"Fraco","#E67E22"],[6.4,"Atenção","#D4A017"],[8.2,"Bom","#2B8A4B"],[10,"Prioritário","#2546B8"]];
+const PR_PROJ=[
+  {n:"MAZ · Fase 2",k:"maz",s:[5,5,5,5,5,2,5,5,3,3,5]},
+  {n:"Museu do Petróleo · Masterplan",k:"mup",s:[5,5,3,3,5,5,2,3,5,4,3]},
+  {n:"MEC Cultural",k:"ccmec",s:[5,4,5,5,4,2,1,3,3,2,3]},
+  {n:"CCIA · Goiás",k:"",s:[4,5,4,4,1,1,1,1,3,2,4]},
+  {n:"MUSEDUCA",k:"museduca",s:[5,5,5,5,1,1,1,1,2,1,1]}
+];
+const prPond=s=>s.reduce((t,v,j)=>t+v*PR_CRIT[j][1],0);
+const pr10=x=>Math.min(10,1+9*(x-100)/400);
+const prFx=n=>PR_FX.find(f=>n<=f[0]+1e-9)||PR_FX[4];
+const prN=(v,d=1)=>v.toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d});
+function prCalc(s){ const p=prPond(s), m=pr10(p); return {p,m,c:m,fx:prFx(m),fxm:prFx(m)}; }
+
+let PROPEN=false;
+let PSIM={s:[3,3,3,3,3,3,3,3,3,3,3],nome:"Museu Água · Sabesp"};
+const PRF=new Set();
+function prFold(id,title,inner,extra=""){ const o=PRF.has(id);
+  return `<div class="pr-f ${o?"on":""}" ${extra}><button class="pr-fh" data-prf="${id}" aria-expanded="${o}"><span class="pr-pm">${o?"−":"+"}</span><b>${title}</b></button>${o?`<div class="pr-fb">${inner}</div>`:""}</div>`; }
+
+function prBadge(fx,v){ return `<span class="pr-badge" style="--c:${fx[2]}">${fx[1]} · ${prN(v)}</span>`; }
+
+function prRanking(){
+  const rows=PR_PROJ.map(x=>({...x,...prCalc(x.s)})).sort((a,b)=>b.c-a.c);
+  return `<div class="pr-rank">${rows.map((r,ix)=>{ const id="pj"+ix, o=PRF.has(id);
+    return `<div class="pr-row ${o?"on":""}">
+      <button class="pr-rh" data-prf="${id}"><span class="pr-pm sm">${o?"−":"+"}</span>
+        <span class="pr-nm">${r.n}</span>
+        <span class="pr-bar"><i class="m" style="width:${r.m*10}%;background:${r.fx[2]}"></i></span>
+        <span class="pr-sc">${prBadge(r.fx,r.c)}</span></button>
+      ${o?`<div class="pr-rb">
+        <div class="pr-kv"><div><small>Nota ponderada</small><b>${r.p}</b><em>de 100 a 500</em></div><div><small>Mérito (1–10)</small><b>${prN(r.m)}</b><em>${r.fxm[1]}</em></div><div><small>Score final (1–10)</small><b>${prN(r.c)}</b><em>${r.fx[1]}</em></div></div>
+        <table class="pr-tb"><thead><tr><th>Critério</th><th>Peso</th><th>Nota</th><th>Pontos</th></tr></thead><tbody>${PR_EIXOS.map(e=>`<tr class="ex"><td colspan="4" style="--c:${e.c}">${e.n} · ${e.p} pts</td></tr>`+e.cr.map(j=>`<tr><td>${PR_CRIT[j][0]}</td><td>${PR_CRIT[j][1]}</td><td><span class="pr-dot n${r.s[j]}">${r.s[j]}</span></td><td>${r.s[j]*PR_CRIT[j][1]}</td></tr>`).join("")).join("")}</tbody></table>
+      </div>`:""}</div>`; }).join("")}
+    <div class="pr-row pend"><div class="pr-rh"><span class="pr-pm sm" style="visibility:hidden">+</span><span class="pr-nm">Museu Água · Sabesp</span><span class="pr-pendtx">em prospecção · ainda não avaliado na matriz</span><a class="pr-go" href="#prsim" data-prsim="1">avaliar no simulador →</a></div></div>
+  </div>
+  `;
+}
+
+function prSimHTML(){
+  const r=prCalc(PSIM.s);
+  return `<div class="pr-sim" id="prsim">
+    <div class="pr-simtop"><label>Iniciativa <input id="prNome" value="${PSIM.nome.replace(/"/g,"&quot;")}"></label>
+      <label>Partir de <select id="prPre"><option value="">nova iniciativa (notas 3)</option>${PR_PROJ.map((x,ix)=>`<option value="${ix}">${x.n}</option>`).join("")}</select></label></div>
+    <div class="pr-simg">
+      <div class="pr-simc">${PR_EIXOS.map(e=>`<div class="pr-se"><h6 style="--c:${e.c}">${e.n} <span>${e.p} pts</span></h6>${e.cr.map(j=>`<div class="pr-sr"><span class="t">${PR_CRIT[j][0]}<small>peso ${PR_CRIT[j][1]}</small></span><span class="pr-seg">${[1,2,3,4,5].map(v=>`<button class="${PSIM.s[j]===v?"on":""}" data-prs="${j}" data-v="${v}" title="${PR_CRIT[j][3][v-1].replace(/"/g,"&quot;")}">${v}</button>`).join("")}</span></div>`).join("")}</div>`).join("")}
+      </div>
+      <div class="pr-res" style="--c:${r.fx[2]}">
+        <small>Resultado</small>
+        <div class="pr-big">${prN(r.c)}<span>/10</span></div>
+        <div class="pr-fxn">${r.fx[1]}</div>
+        <div class="pr-gauge">${PR_FX.map((f,ix)=>`<i style="background:${f[2]};flex:${(f[0]-(ix?PR_FX[ix-1][0]:1))}"></i>`).join("")}<b style="left:${(r.c-1)/9*100}%"></b></div>
+        <dl><dt>Nota ponderada</dt><dd>${r.p}</dd><dt>Score final (1–10)</dt><dd>${prN(r.c)}</dd></dl>
+      </div>
+    </div></div>`;
+}
+
+function vPrio(){
+  return `<section class="sec"><div class="wrap"><div class="secno">PRIORIZAÇÃO DE INICIATIVAS</div><h2 class="ttl">Matriz de priorização <b>de iniciativas</b></h2></div></section>
+  <section class="pr" id="prbody" style="padding-top:0"><div class="wrap" id="prwrap">${prBody()}</div></section>${footer()}`;
+}
+function prioSec(){
+  return `<section class="sec xp-hd pr-hd" id="priorizacao" style="padding-top:0"><div class="wrap">
+    <button class="xp-tg" data-prt="1" aria-expanded="${PROPEN}"><span class="xp-pm">${PROPEN?"−":"+"}</span><span><span class="secno">PRIORIZAÇÃO</span><span class="ttl">Matriz de priorização de iniciativas</span></span></button>
+  </div></section>
+  <section class="pr" id="prbody" ${PROPEN?"":"hidden"}><div class="wrap" id="prwrap">${prBody()}</div></section>`;
+}
+function prBody(){
+  const crit=PR_EIXOS.map(e=>`<div class="pr-ex" style="--c:${e.c}"><h5>${e.n}<span>${e.p} pts</span></h5>${e.cr.map(j=>prFold("c"+j,`${PR_CRIT[j][0]} <span class="pr-w">peso ${PR_CRIT[j][1]}</span>`,`<p class="pr-q">${PR_CRIT[j][2]}</p><ol class="pr-rub" reversed>${[4,3,2,1,0].map(v=>`<li><span class="pr-dot n${v+1}">${v+1}</span>${PR_CRIT[j][3][v]}</li>`).join("")}</ol>`)).join("")}</div>`).join("");
+  return `
+    <p class="lede">Nenhum projeto começa sem passar pela matriz. Cada iniciativa recebe notas de 1 a 5 em 11 critérios, organizados em 3 eixos e com pesos que somam 100.</p>
+    <div class="pr-formula"><div><small>Nota ponderada</small><b>Σ nota × peso</b><em>de 100 a 500</em></div><i>=</i><div class="fin"><small>Score final</small><b>Nota de 1 a 10</b><em>decide a faixa</em></div></div>
+    <p class="pr-axcap">Peso de cada eixo na nota, em pontos (somam 100)</p><div class="pr-axes">${PR_EIXOS.map(e=>`<div style="flex:${e.p};--c:${e.c}"><b>${e.p}<small> pts</small></b><span>${e.n}</span></div>`).join("")}</div>
+    ${prFold("crit","Os 11 critérios e o que vale cada nota",crit)}
+    ${prFold("sim","Simulador: avaliar uma nova iniciativa",`<p class="pr-q">Escolha as notas de cada critério (passe o mouse sobre o número para ver a régua). O resultado é calculado com a mesma fórmula da planilha.</p><div id="prSimBox">${prSimHTML()}</div>`)}
+    <p class="pr-src">Fonte: Matriz de priorização de iniciativas, modelo oficial (planilha atualizada). Escala de 1 a 10: 1 + 9 × (nota − 100) ÷ 400, com teto de 10.</p>
+`;
+}
+function prSim(){ const b=document.getElementById("prSimBox"); return b?b:{set innerHTML(v){}}; }
+function prRefresh(){ const w=document.getElementById("prwrap"); if(w) w.innerHTML=prBody(); }
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-prt]"); if(t){ PROPEN=!PROPEN; const b=document.getElementById("prbody"); if(b) b.hidden=!PROPEN; t.setAttribute("aria-expanded",PROPEN); t.querySelector(".xp-pm").textContent=PROPEN?"−":"+"; return; }
+  const f=e.target.closest("[data-prf]"); if(f){ const id=f.dataset.prf; PRF.has(id)?PRF.delete(id):PRF.add(id); prRefresh(); return; }
+  const g=e.target.closest("[data-prsim]"); if(g){ e.preventDefault(); PRF.add("sim"); PSIM={s:[3,3,3,3,3,3,3,3,3,3,3],nome:"Museu Água · Sabesp"}; prRefresh(); const s=document.getElementById("prsim"); if(s) s.scrollIntoView({behavior:"smooth",block:"start"}); return; }
+  const s=e.target.closest("[data-prs]"); if(s){ PSIM.s[+s.dataset.prs]=+s.dataset.v; prSim().innerHTML=prSimHTML(); return; }
+});
+document.addEventListener("change",e=>{ if(e.target.id==="prPre"){ const v=e.target.value; if(v===""){ PSIM={s:[3,3,3,3,3,3,3,3,3,3,3],nome:"Nova iniciativa"}; } else { const x=PR_PROJ[+v]; PSIM={s:[...x.s],nome:x.n}; } prSim().innerHTML=prSimHTML(); } });
+document.addEventListener("input",e=>{ if(e.target.id==="prNome") PSIM.nome=e.target.value; });
+
+window.addEventListener("error",e=>{ if(/ResizeObserver loop/.test(e.message||"")){ e.stopImmediatePropagation(); e.preventDefault(); } },true);
+/* =====================================================================
+   RENDER
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const MES=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+const fmi = v => "R$ "+v.toLocaleString("pt-BR",{maximumFractionDigits:v<10?2:1})+" mi";
+const fmil = v => "R$ "+(v/1000).toLocaleString("pt-BR",{maximumFractionDigits:1})+" mil";
+const OBY = Object.fromEntries(OBJ.map(o=>[o.id,o]));
+const BRAND = ["#F2C200","#F2387C","#A3195B","#12AFC4","#2546B8","#8CC63F","#D9480F"];
+
+function stripe(){ return `<div class="stripe">${BRAND.map(c=>`<i style="background:${c}"></i>`).join("")}</div>`; }
+function refBox(ids,label){
+  ids=(ids||[]).filter(i=>REFS[i]); if(!ids.length) return "";
+  return `<details class="ref"><summary><span class="pl">+</span>${label||"Por que fazer assim"} <small>${ids.length} fonte${ids.length>1?"s":""}</small></summary>${ids.map(i=>{const r=REFS[i];return `<div class="it"><b>${r.s}</b><p>${r.p}</p>${r.u?`<a href="${r.u}" target="_blank" rel="noopener">${r.u.replace(/^https?:\/\//,"").slice(0,90)}${r.u.length>98?"…":""}</a>`:""}</div>`}).join("")}</details>`;
+}
+function eTag(e,c){ return `<span class="e" style="background:${c}1A;color:${c}">${e}</span>`; }
+function objBtn(o){ const c=PERSP[o.p].c; return `<a class="obj" href="#${o.id}"><b>${o.t}</b><span>${o.d}</span>${eTag(o.e,c)}</a>`; }
+function footer(extra){ return `<footer><div class="wrap">${extra||""}IDG · Diretoria de Projetos · Programação 2027 · versão de trabalho de 17/11/2026. <a href="#referencias">Fontes e referências</a></div></footer>`; }
+
+/* ---------- mapa ---------- */
+function mapa(){
+  const by=p=>OBJ.filter(o=>o.p===p);
+  const block=(p,cols)=>{const P=PERSP[p];return `<div class="persp" style="background:${P.c}"><h5>${P.n}</h5><div class="objs" style="grid-template-columns:repeat(${cols},1fr)">${by(p).map(objBtn).join("")}</div></div>`;};
+  return `<div class="map">
+    <div class="top"><div class="logo">${LOGO}</div><div class="title"><span>MAPA ESTRATÉGICO 2027–2030</span><span style="font-weight:600;font-size:.4em;letter-spacing:.1em;color:var(--ink-2);margin-top:6px">DIRETORIA DE PROJETOS · IDG</span></div></div>
+    <div class="mv"><div><b>MISSÃO:</b>Entregar projetos criativos, inovadores e diversos, conduzidos com excelência, rigor técnico, eficiência orçamentária, segurança jurídica, governança e compliance</div><div><b>VISÃO 2030:</b>Ser a referência nacional em conceber e implantar museus que transformam territórios e se sustentam</div></div>
+    <div class="res"><div>Museus e exposições que transformam territórios</div><div>Uma Diretoria que se paga e fortalece o IDG</div></div>
+    <div class="trap"></div>${block("soc",3)}
+    <div class="trap"></div><div class="mid">${block("pro",2)}${block("fin",1)}</div>
+    <div class="trap"></div>${block("pes",3)}
+    <div class="maplegend"><span>Cada objetivo está ligado a um eixo do Plano Estratégico IDG 2026–2030:</span>${Object.entries(EIXOS).map(([k,v])=>`<span><b>${k}</b>${v}</span>`).join("")}</div>
+  </div>`;
+}
+
+/* ---------- capa / início ---------- */
+function vInicio(){
+  return `
+  <section class="cover"><div class="wrap">
+    <div>
+      <h1>Programação<em>2027</em></h1>
+      <p class="sub" style="font-family:Montserrat,sans-serif;font-weight:600;font-size:clamp(20px,2.4vw,28px);color:#fff;margin-top:18px">Diretoria de Projetos</p>
+      <div class="dots">${BRAND.map(c=>`<i style="background:${c}"></i>`).join("")}</div>
+    </div>
+    <div class="mosaic">
+      <div style="background:#F2C200"></div>
+      <div class="w2"><img src="${IMG.mup}" alt=""><figcaption>Museu do Petróleo</figcaption></div>
+      <div class="c" style="background:#F2387C"></div>
+      <div class="h2"><img src="${IMG.maz3}" alt=""><figcaption>MAZ</figcaption></div>
+      <div class="q1" style="background:#12AFC4"></div>
+      <div class="w2"><img src="${IMG.ccmec}" alt=""><figcaption>MEC Cultural</figcaption></div>
+      <div class="w2"><img src="${IMG.recife}" alt=""><figcaption>Museu do Recife</figcaption></div>
+      <div class="c fmac"><img src="${IMG.fma2}" alt=""><figcaption>FMA</figcaption></div>
+    </div>
+  </div></section>${stripe()}`+vPortfolio();
+}
+function vObj(id){
+  const o=OBY[id], P=PERSP[o.p], i=OBJ.indexOf(o), prev=OBJ[(i+OBJ.length-1)%OBJ.length], next=OBJ[(i+1)%OBJ.length];
+  const iniLink=k=>k?(P0[k]?`#${k}`:`#${k}`):"";
+  const iniHtml=o.ini.map(([t,s,k])=>`<div class="ini"><b>${t}</b><p>${s}</p>${k?`<div class="row"><a class="go" href="#${k}">Ver ${P0[k]?P0[k].curto:({financas:"finanças",capacidade:"capacidade",entrada:"entrada de projetos",priorizacao:"a priorização",governanca:"governança",time:"o time"})[k]||k} →</a></div>`:""}</div>`).join("");
+  return `
+  <section class="ohead" style="background:${P.c}"><div class="wrap">
+    <div class="eyebrow">Objetivo estratégico ${i+1} de ${OBJ.length} · ${P.n}</div>
+    <h2>${o.t}</h2><p>${o.d}</p>
+    <div class="tags"><span>Eixo ${o.e} · ${EIXOS[o.e]}</span><span>Perspectiva: ${P.n}</span></div>
+  </div></section>${stripe()}
+  <div class="wrap">
+    <div style="margin-top:22px"><a class="btn" href="#inicio" onclick="setTimeout(()=>document.getElementById('mapa-sec').scrollIntoView(),60)">← Mapa estratégico</a></div>
+    <div class="blk"><h3>Descrição</h3><p class="lede" style="font-size:17px">${o.desc}</p></div>
+    <div class="blk"><h3>Indicadores e metas</h3><p class="sub">Metas marcadas como proposta, para validar com o COMEX.</p>
+      <div class="twrap"><table class="tbl"><thead><tr><th>Indicador</th><th>Linha de base</th><th>Meta 2027</th><th>Meta 2030</th></tr></thead><tbody>
+      ${o.ind.map(([n,f,b,m1,m2])=>`<tr><td class="b">${n}<small>${f}</small></td><td>${b}</td><td><span class="tag prop">${m1}</span></td><td><span class="tag prop">${m2}</span></td></tr>`).join("")}
+      </tbody></table></div></div>
+    <div class="blk"><h3>Iniciativas</h3><div class="inis">${iniHtml}</div></div>
+    ${o.proj.length?`<div class="blk"><h3>Projetos ligados</h3><div class="pchips">${o.proj.map(k=>`<a class="pchip" href="#${k}"><img src="${IMG[k==="fma"?P0[k].img2:P0[k].img]}" alt=""><b>${P0[k].nome}</b></a>`).join("")}</div></div>`:""}
+    ${refBox(o.refs)}
+    <div class="pager"><a href="#${prev.id}"><small>← Anterior</small><div>${prev.t}</div></a><a class="nx" href="#${next.id}"><small>Próximo →</small><div>${next.t}</div></a></div>
+  </div>${footer()}`;
+}
+
+/* ---------- portfólio ---------- */
+const G=[
+ ["Museu do Petróleo",[["Pagamentos Petrobras e TotalEnergies",[["ms",0,"#14213D"],["ms",6,"#14213D"]]],["Marcos das parcelas Petrobras",[["ms",5,"#2B8A4B"],["ms",11,"#2B8A4B"]]],["Projetos executivos",[["bar",0,12,"#7CC4A0"]]],["Curadoria e conteúdo",[["bar",0,12,"#7CC4A0"]]],["PD&I PRIO",[["bar",0,12,"#E7C37A"]]]]],
+ ["MEC Cultural",[["Entregas dos produtos 4 a 8",[["ms",0,"#14213D"],["ms",1,"#14213D"],["ms",2,"#14213D"],["ms",3,"#14213D"],["ms",6,"#14213D"]]],["Fase 3 · Expografia",[["bar",0,4,"#14213D"]]],["Fase 4 · Projetos complementares",[["bar",1,5,"#14213D"]]],["Fases 5 e 6 · Branding e Plano de Gestão",[["bar",3,6,"#14213D"]]],["Fase de implantação",[["bar",6,12,"#E7C37A"]]]]],
+ ["Museu das Amazônias",[["Operação coberta pela Fase 2 (R$ 5,4 mi)",[["bar",0,3,"#14213D"]]],["Ano 2 de operação, se captados R$ 12 mi",[["bar",3,12,"dash"]]],["Pendências de implantação",[["bar",0,3,"#7CC4A0"]]],["Programação e relatórios (datas a definir)",[["bar",0,12,"#CFD6EA"]]]]],
+ ["MUSEDUCA",[["Produtos do 4º Aditivo",[["ms",0,"#14213D"],["ms",5,"#14213D"],["ms",8,"#14213D"]]],["Entregas de acessibilidade do contrato original",[["bar",0,12,"#CFD6EA"]]]]],
+ ["Museu do Recife",[["Frente A · projeto",[["bar",0,9,"#E7C37A"]]],["Frente B · gestão e marca",[["bar",5,12,"#E7C37A"]]],["Entrega do Masterplan",[["ms",11,"#14213D"]]]]],
+ ["Fundo da Mata Atlântica",[["Julgamento e resultado (17/02)",[["bar",0,2,"#E7C37A"],["ms",1,"#14213D"]]],["Novo acordo, se o novo governo assinar",[["bar",2,12,"dash"]]]]]
+];
+function gantt(){
+  let h='<div class="h">Frente</div>'+MES.map(m=>`<div class="h">${m}</div>`).join("");
+  G.forEach(([pj,rows])=>{h+=`<div class="pj">${pj}</div>`;rows.forEach(([l,items])=>{h+=`<div class="rl">${l}</div>`;for(let i=0;i<12;i++){let x="";items.forEach(it=>{if(it[0]==="ms"&&it[1]===i)x+=`<span class="ms" style="background:${it[2]}">◆</span>`;if(it[0]==="bar"&&it[1]===i){const w=it[2]-it[1];const st=it[3]==="dash"?"background:repeating-linear-gradient(90deg,#14213D 0 10px,transparent 10px 16px);opacity:.55":"background:"+it[3];x+=`<span class="bg" style="left:3px;width:calc(${w*100}% - 6px + ${w-1}px);${st}"></span>`;}});h+=`<div class="cell">${x}</div>`;}});});
+  return `<div class="gantt"><div class="gt">${h}</div><div class="legend"><span><i style="background:#14213D"></i>execução contratada</span><span><i style="background:#7CC4A0"></i>frente de projeto</span><span><i style="background:#E7C37A"></i>depende de assinatura ou decisão</span><span><i style="background:#CFD6EA"></i>a definir</span><span><i style="background:repeating-linear-gradient(90deg,#14213D 0 6px,transparent 6px 9px);opacity:.55"></i>depende de captação</span></div></div>`;
+}
+function imgTag(k,src){const f=IMGFIT[k];return f?`<img src="${src}" alt="" style="object-fit:${f.fit};background:${f.bg}">`:`<img src="${src}" alt="">`;}
+function card(k){const p=P0[k];return `<a class="card" href="#${k}"><div class="ph" style="${IMGFIT[k]?"background:"+IMGFIT[k].bg:""}">${imgTag(k,IMG[p.img])}<span class="status">${p.kind}</span></div><div class="bd"><div class="loc">${p.loc}</div><h4>${p.nome}</h4><span class="cst ${CSTAT[k][1]}">${CSTAT[k][0]}</span><div class="foot"><div><div class="big">${CARDV[k][0]}</div><div class="biglbl">${CARDV[k][1]}</div></div><span class="arrow">→</span></div></div></a>`;}
+function crs(ks){ const n=ks.length;
+  return `<div class="crs" data-i="0" data-n="${n}"><div class="crs-vp"><div class="crs-tr">${ks.map(card).join("")}</div></div>${n>1?`<div class="crs-ctl"><button class="crs-b" data-crsd="-1" aria-label="Anterior">←</button><span class="crs-dots">${ks.map((k,i)=>`<button data-crsg="${i}" class="${i?"":"on"}" aria-label="${P0[k].nome}"></button>`).join("")}</span><span class="crs-ct">1 / ${n}</span><button class="crs-b" data-crsd="1" aria-label="Próximo">→</button></div>`:""}</div>`; }
+function crsGo(c,i){ const n=+c.dataset.n; i=(i+n)%n; c.dataset.i=i; c.querySelector(".crs-tr").style.transform=`translateX(-${i*100}%)`;
+  c.querySelectorAll(".crs-dots button").forEach((b,j)=>b.classList.toggle("on",j===i)); c.querySelector(".crs-ct").textContent=`${i+1} / ${n}`; }
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-crsd],[data-crsg]"); if(!b) return; const c=b.closest(".crs");
+  crsGo(c, b.dataset.crsg!=null ? +b.dataset.crsg : +c.dataset.i + +b.dataset.crsd); });
+document.addEventListener("keydown",e=>{ if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft") return; if(/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  const cs=[...document.querySelectorAll(".crs[data-n]")].filter(c=>+c.dataset.n>1); const c=cs.find(c=>{const r=c.getBoundingClientRect(); return r.top<innerHeight*.6&&r.bottom>innerHeight*.3;}); if(!c) return;
+  crsGo(c,+c.dataset.i+(e.key==="ArrowRight"?1:-1)); });
+function vPortfolio(){
+  return `<section class="sec" style="padding-bottom:20px"><div class="wrap">
+    <div class="secno">A · EM ANDAMENTO</div>
+    <h2 class="ttl">Projetos que seguem <b>em 2027</b></h2>
+    <div class="grid2">${["mup","ccmec","maz","museduca","ia"].map(card).join("")}</div>
+  </div></section>
+  <section class="sec"><div class="wrap">
+    <div class="secno">EM LICITAÇÃO</div>
+    <h2 class="ttl">Perspectivas de contratos <b>para 2027</b></h2>
+    <p class="lede">Projetos em licitação ou coleta de preços. O objetivo é assinar ainda em 2026 para começar em 2027.</p>
+    <div class="grid2">${["recife","fma"].map(card).join("")}</div>
+  </div></section>
+  <section class="sec" style="padding-top:0"><div class="wrap">
+    <div class="secno">PROSPECÇÃO</div>
+    <h2 class="ttl">Prospecção</h2>
+    <p class="lede">Oportunidades em conversa, ainda sem processo de contratação aberto.</p>
+    <div class="grid2">${["agua"].map(card).join("")}<a class="prlink" href="#priorizacao"><span class="prl-k">PRÉ-REQUISITO</span><h4>Priorização de iniciativas</h4><p>Antes de iniciar qualquer projeto, a oportunidade passa pela matriz de priorização: 11 critérios em 3 eixos.</p><div class="prl-mini"><span style="background:#A3195B;flex:40"></span><span style="background:#2546B8;flex:30"></span><span style="background:#0C7A6E;flex:30"></span></div><div class="prl-ft"><span>Museu Água · ainda não avaliado</span><span class="arrow">→</span></div></a></div>
+  </div></section>${expSec()}${footer()}`;
+}
+
+/* ---------- detalhe de projeto ---------- */
+function fold(on,t,inner){ return on ? `<details class="blk fold"><summary><span class="fold-pm"></span><h3>${t}</h3></summary>${inner}</details>` : `<div class="blk"><h3>${t}</h3>${inner}</div>`; }
+function contaHTML(k){
+  const c=CONTA[k]; if(!c) return "";
+  const mx=Math.max(...c.parts.map(p=>p[1]));
+  return `<div class="panel" style="margin-top:16px"><h5>A conta do projeto · R$ mi · total ${fmi(c.tot)}</h5><div class="bars">${c.parts.map(([n,v,col])=>`<div class="r"><span class="nm">${n}</span><span class="tk"><i style="width:${v/mx*100}%;background:${col}"></i></span><span class="vv">${v.toLocaleString("pt-BR",{maximumFractionDigits:2})}</span></div>`).join("")}</div><p class="note">${c.nota}</p></div>`;
+}
+function acompHTML(p){const a=p.acomp,L=x=>`<ul class="list">${x.items.map(y=>`<li><span class="k" style="min-width:auto">${y[0]}</span><span class="t">${y[1]}</span><span></span></li>`).join("")}</ul>`;
+  return fold(p.fold,a.t,`<p class="sub">${a.sub}</p><div class="two"><div class="panel"><h5>${a.l.t}</h5>${L(a.l)}</div><div class="panel"><h5>${a.r.t}</h5>${L(a.r)}</div></div>`);}
+function fundHTML(p){return p.fund.map(f=>`<div class="frow"><div class="nm">${f.n}${f.s?`<small>${f.s}</small>`:""}</div><div class="val">${f.lbl}</div><div class="track"><i class="${f.c}" style="width:${Math.max(2,Math.min(100,f.v/p.fundMax*100))}%"></i></div></div>`).join("");}
+function vProj(k){
+  if(P0[k].mecEmbed){ const i=ORDER.indexOf(k), prev=P0[ORDER[(i+ORDER.length-1)%ORDER.length]], next=P0[ORDER[(i+1)%ORDER.length]];
+    return `<div class="wrap"><div style="margin:22px 0 14px"><a class="btn" href="#inicio">← Programação 2027</a></div></div><div id="mecBox"></div><div class="wrap"><div class="pager"><a href="#${ORDER[(i+ORDER.length-1)%ORDER.length]}"><small>← Anterior</small><div>${prev.nome}</div></a><a class="nx" href="#${ORDER[(i+1)%ORDER.length]}"><small>Próximo →</small><div>${next.nome}</div></a></div></div>${footer()}`; }
+  const p=P0[k], i=ORDER.indexOf(k), prev=P0[ORDER[(i+ORDER.length-1)%ORDER.length]], next=P0[ORDER[(i+1)%ORDER.length]];
+  let extra="";
+  if(p.budget){const mx=Math.max(...p.budget.map(b=>b[1]));extra=`<div class="panel"><h5>${p.budgetTitle} · R$ mi</h5><div class="bars">${p.budget.map((b,j)=>`<div class="r"><span class="nm">${b[0]}</span><span class="tk"><i style="width:${b[1]/mx*100}%;${j>=10?"background:var(--mag)":""}"></i></span><span class="vv">${b[1].toFixed(1).replace(".",",")}</span></div>`).join("")}</div></div>`;}
+  if(p.products) extra=`<div class="panel"><h5>${p.productsT||"Os 8 produtos"}</h5><ul class="list">${p.products.map(x=>`<li><span class="k">${x[0]}</span><span class="t">${x[1]}<small>${x[2]}</small></span><span><span class="tag ${({ok:"ok",at:"prop",nt:"",rd:"rd"})[x[4]]}">${x[3]}</span></span></li>`).join("")}</ul></div>`;
+  if(p.pend) extra=`<div class="panel">${p.fold?"":`<h5>Pendências de implantação</h5>`}<ul class="list">${p.pend.map((x,j)=>`<li><span class="k">${String(j+1).padStart(2,"0")}</span><span class="t">${x[0]}<small>${x[1]}</small></span><span>${x[2]?`<span class="tag ${({rd:"rd",at:"prop",nt:""})[x[2]]}">${({rd:"crítico",at:"atenção",nt:"em curso"})[x[2]]}</span>`:""}</span></li>`).join("")}</ul></div>`;
+  if(p.phases) extra=`<div class="panel"><h5>${p.phasesT||(k==="fma"?"O que o gestor operacional faz":"Metodologia IDG · 6 fases")}</h5><ul class="list">${p.phases.map(x=>`<li><span class="k">${x[0]}</span><span class="t">${x[1]}<small>${x[2]}</small></span><span></span></li>`).join("")}</ul></div>`;
+  const mo=MES.map((m,j)=>{const it=p.months[j]||[];return `<div class="mo ${it.some(x=>x[0]==="m")?"hot":""}"><div class="mn">${m} 2027</div>${it.length?`<ul>${it.map(x=>`<li>${x[1]}</li>`).join("")}</ul>`:`<div class="empty">sem entrega prevista</div>`}</div>`}).join("");
+  return `
+  ${p.n01?"":`<section class="hero"><img src="${IMG[k==="fma"?p.img2:p.img]}" alt=""><div class="cap"><div class="wrap"><div class="loc">${p.loc} · ${p.status}</div><h2>${p.nome}</h2><div class="kind">${p.kind}</div></div></div></section>${stripe()}`}
+  <div class="wrap">
+    <div style="margin-top:22px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="#inicio">← Programação 2027</a>${p.link?`<a class="btn soft" href="${p.link.url}" target="_blank" rel="noopener">${p.link.lbl}</a>`:""}</div>
+    ${p.n01?n01HTML():`<p class="lede">${p.lede}</p>`}
+${p.plano?`<div class="blk"><h3>Montar plano de trabalho</h3><p class="sub">${p.plano}</p></div>`:`
+    ${p.n01||p.musEmbed?"":`<div class="kpis">${p.kpis.map(x=>`<div class="kpi"><div class="v">${x[0]}</div><div class="l">${x[1]}</div></div>`).join("")}</div>`}
+    ${p.emc?`<details class="blk fold ftbig emc" open><summary><span class="fold-pm"></span><h3>EMc Rio · Energy Museums Circle</h3></summary>
+      <div class="emc-alert"><span class="emc-tag">Mudança de agenda</span>
+        <p><b>O EMc Rio não acontece mais em dezembro.</b> O encontro foi transferido para a última semana de março ou a 1ª semana de abril de 2027.</p>
+        <p class="emc-sign"><b>Em dezembro, no dia 10/12 ou 14/12: assinatura do patrocínio da Petrobras</b>, e, se possível, também da PRIO e da TotalEnergies.</p></div>
+      <div id="emcBox" style="margin-top:18px;border-radius:14px;overflow:hidden;border:1px solid var(--line)"></div></details>`:""}
+    ${p.musEmbed?`<div id="musBox" style="margin-top:28px;border-radius:14px;overflow:hidden"></div>`:`
+${p.recModel?`<details class="blk fold ftbig"><summary><span class="fold-pm"></span><h3>Fontes de recursos</h3></summary><div style="margin-top:18px">${mupRecHTML()}</div></details>`:p.acomp?acompHTML(p):fold(p.fold,p.fundTitle,`<p class="sub">${p.fundSub}</p>
+      <div class="two"><div class="panel">${fundHTML(p)}</div><div class="panel"><h5>${p.side.t}</h5><ul class="list">${p.side.items.map(x=>`<li><span class="k" style="min-width:auto">${x[0]}</span><span class="t">${x[1]}</span><span></span></li>`).join("")}</ul></div></div>
+      ${contaHTML(k)}`)}
+    ${p.n04?n04HTML():p.despModel?`<div class="blk"><h3>Entregas</h3><div id="pdesp" style="margin-top:14px">${mupDespHTML()}</div></div>`:fold(p.fold,p.pendT||(k==="agua"?"Histórico":p.entT||"Entregas"),`<div style="margin-top:14px">${extra}</div>`)}
+    ${p.n04?"":p.itin?fold(true,"Itinerância MAZ",itinHTML()):Object.keys(p.months).length?`<div class="blk"><h3>${p.monthsT||"2027 mês a mês"}</h3><p class="sub">${p.monthsNote}</p><div class="months">${mo}</div></div>`:""}
+${p.attnOff?"":p.noAttn?"":`<div class="blk"><h3>Pontos de atenção</h3><div class="two"><div class="panel"><ul class="attn">${p.attn.map(a=>`<li>${a}</li>`).join("")}</ul></div><div class="panel"><h5>${p.teamT||"Equipe"}</h5><div class="team">${p.team.map(t=>`<span><b>${t[0]}</b> · ${t[1]}</span>`).join("")}</div></div></div></div>`}
+`}`}
+    <div class="gal"><figure>${p.galA?`<img src="${IMG[p.galA]}" alt="">`:imgTag(k,IMG[p.img])}<figcaption>${p.cap1}</figcaption></figure><figure><img src="${IMG[p.galB||p.img2]}" alt=""><figcaption>${p.cap2}</figcaption></figure></div>
+    <div class="pager"><a href="#${ORDER[(i+ORDER.length-1)%ORDER.length]}"><small>← Anterior</small><div>${prev.nome}</div></a><a class="nx" href="#${ORDER[(i+1)%ORDER.length]}"><small>Próximo →</small><div>${next.nome}</div></a></div>
+  </div>${footer()}`;
+}
+
+/* ---------- finanças ---------- */
+let SIM={rat:10,cx:5};
+/* ---------- capacidade ---------- */
+let CAPM="nov";
+function vCapacidade(){ return tsHTML()+footer(); }
+function tsHTML(){
+  return `<section class="sec" id="timesheet" style="padding-bottom:20px"><div class="wrap">
+    <div class="secno">TIMESHEET</div>
+    <h2 class="ttl">Onde vai o <b>tempo do time</b></h2>
+    <p class="lede">Alocação de cada pessoa por projeto, mês a mês, a partir do timesheet do Painel de Metas (setembro a dezembro de 2026). É a base para responder se cabe mais um projeto.</p>
+    <div style="margin-top:22px" class="seg" id="capSeg">${["set","out","nov","dez"].map(m=>`<button data-m="${m}" class="${m===CAPM?"on":""}">${m}/2026</button>`).join("")}</div>
+    <div class="heat" id="heat"></div>
+    <div class="plg">${TS_COLS.map(([k,n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join("")}</div>
+    <div class="fte" id="fte"></div>
+    <div class="two" style="margin-top:22px">
+      <div class="panel"><h5>O que o mapa mostra</h5><ul class="attn">
+        <li><b>Todos estão alocados em 100% do tempo.</b> Não há folga para novas propostas, imprevistos ou formação.</li>
+        <li><b>Em novembro, o MUP já ocupa quase tanto tempo quanto o MAZ</b> (2,7 contra 2,8 pessoas-equivalentes), antes mesmo de o patrocínio estar assinado.</li>
+        <li><b>Para entrar em um novo projeto</b> (Recife, FMA ou outro), será preciso contratar, realocar ou adiar uma frente.</li></ul></div>
+      <div class="panel"><h5>Como usar</h5><ul class="attn" style="--x:0">
+        <li>Faixa saudável proposta: <b>75% a 90%</b> de ocupação por pessoa.</li>
+        <li>Revisar o mapa no rito mensal e antes de cada proposta nova.</li>
+        <li>Toda contratação nova entra com a fonte que vai pagá-la.</li></ul></div>
+    </div>
+    ${refBox(["mck_cap","meister","spi"])}
+    <p class="note">Leandro Guedes foi desligado em novembro e não aparece no mapa. Tatiane Proba e Marcela Domingos ainda não têm timesheet no painel.</p>
+  </div></section>`;
+}
+function heat(){
+  const d=TS.TIMESHEET_BY_MONTH[CAPM], PP=Object.fromEntries(TS.TIMESHEET_PEOPLE.map(p=>[p.key,p]));
+  const fte={}; let html="";
+  Object.entries(d).forEach(([name,v])=>{
+    if(name==="Leandro") return;
+    const per=PP[name]||{}; const vals={...v}; vals.institucional=v.institucional??per.institucional??0; vals.gestao=v.gestao??per.gestao??0;
+    let tot=0; const segs=TS_COLS.map(([k,n,c])=>{const x=+vals[k]||0; tot+=x; if(x>0){fte[k]=(fte[k]||0)+x/100;} return x>0?`<i style="width:${x}%;background:${c}" title="${n}: ${x}%">${x>=10?x+"%":""}</i>`:"";}).join("");
+    html+=`<div class="hrow"><span class="nm">${per.label||name}<small>${per.role||""}</small></span><span class="stack">${segs}</span><span class="tot" style="color:${tot>100?"var(--red)":tot>=95?"var(--org)":"var(--grn)"}">${Math.round(tot)}%</span></div>`;
+  });
+  $("heat").innerHTML=html;
+  const top=TS_COLS.filter(([k])=>fte[k]).sort((a,b)=>fte[b[0]]-fte[a[0]]).slice(0,8);
+  $("fte").innerHTML=top.map(([k,n,c])=>`<div class="tile"><div class="v" style="color:${c}">${fte[k].toLocaleString("pt-BR",{maximumFractionDigits:1})}</div><div class="l">pessoas-equivalentes em ${n}</div></div>`).join("");
+}
+function bindCap(){ const s=$("capSeg"); if(!s) return; s.onclick=e=>{const b=e.target.closest("button"); if(!b) return; CAPM=b.dataset.m; s.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); heat();}; heat(); }
+
+/* ---------- time ---------- */
+function vTime(){
+  const faces=TEAM.filter(c=>c.foto&&c.minima&&c.id!=="assadm").map(c=>`<img src="${c.foto}" alt="${c.nome}" title="${c.nome}">`).join("");
+  return `<section class="sec" style="padding-bottom:16px"><div class="wrap"><div class="timeintro">
+    <div><div class="secno">D · QUEM IMPLEMENTA</div><h2 class="ttl">A <b>Diretoria de Projetos</b></h2>
+    <p class="lede">Equipe mínima de 9 pessoas. Estrutura completa de 17 cargos, com as vagas de Coordenação de Produção e de Assistente de Conteúdo.</p></div>
+    <div><div class="faces">${faces}</div><div class="pchips"><a class="pchip" data-scroll="orgBox" style="padding-left:14px;cursor:pointer"><b>Organograma e cargos ↓</b></a><a class="pchip" data-scroll="timesheet" style="padding-left:14px;cursor:pointer"><b>Timesheet ↓</b></a></div></div>
+  </div></div></section>
+  <div id="orgBox"></div>${tsHTML()}${footer()}`;
+}
+function fitMec(){ const f=$("mecFrame"); if(!f) return; try{ const d=f.contentDocument, h=Math.ceil(d.body.getBoundingClientRect().height); if(h>200 && Math.abs(h-(parseFloat(f.style.height)||0))>4) f.style.height=h+"px"; }catch(e){ f.style.height="1600px"; } }
+function bindEmb(boxId,html){
+  const box=$(boxId); if(!box) return;
+  box.innerHTML='<iframe title="Painel" style="display:block;width:100%;border:0;height:900px;background:#fff"></iframe>';
+  const f=box.firstChild, fit=()=>{ try{ const h=Math.ceil(f.contentDocument.body.getBoundingClientRect().height); if(h>200 && Math.abs(h-(parseFloat(f.style.height)||0))>4) f.style.height=h+"px"; }catch(e){} };
+  f.addEventListener("load",()=>{ const iv=setInterval(()=>{ if(!document.body.contains(f)) return clearInterval(iv); fit(); },400); fit(); });
+  f.srcdoc=html;
+}
+function bindMec(){
+  const box=$("mecBox"); if(!box) return;
+  box.innerHTML='<iframe id="mecFrame" title="MEC Cultural · Proposta e valores" style="display:block;width:100%;border:0;height:900px;background:#fff"></iframe>';
+  const f=$("mecFrame");
+  f.addEventListener("load",()=>{ const iv=setInterval(()=>{ if(!document.body.contains(f)) return clearInterval(iv); fitMec(); },400); fitMec(); setTimeout(fitMec,400); setTimeout(fitMec,1200); });
+  f.srcdoc=MEC_HTML;
+}
+function bindTime(){
+  const box=$("orgBox"); if(!box) return;
+  box.innerHTML='<iframe id="orgFrame" title="Organograma · Time Projetos" style="display:block;width:100%;border:0;min-height:100vh;background:#fff"></iframe>';
+  const f=$("orgFrame");
+  f.addEventListener("load",()=>{ try{ f.contentWindow.ir("organograma"); }catch(e){} const iv=setInterval(()=>{ if(!document.body.contains(f)) return clearInterval(iv); fitOrg(); },500); fitOrg(); setTimeout(fitOrg,400); });
+  f.srcdoc=ORG_HTML;
+  bindCap();
+  document.querySelectorAll("[data-scroll]").forEach(b=>b.onclick=()=>{ const t=$(b.dataset.scroll); if(t) t.scrollIntoView({behavior:"smooth"}); });
+}
+function fitOrg(){ const f=$("orgFrame"); if(!f) return; try{ const h=f.contentDocument.documentElement.scrollHeight; if(h>200 && Math.abs(h-(parseFloat(f.style.height)||0))>4) f.style.height=h+"px"; }catch(e){ f.style.height="100vh"; } }
+
+/* ---------- entrada de projetos ---------- */
+let FUN=FUNIL.map(x=>({...x,p:STAGES[x.s].p}));
+const CRIT_OLD=[["Aderência à missão","Museu, centro cultural, exposição ou projeto socioambiental dentro da área de atuação",20],["Resultado financeiro","Paga a equipe, o rateio de no mínimo 10% e deixa caixa mínimo",25],["Capacidade do time","Há gente disponível sem tirar outro projeto do prazo (mapa de capacidade)",20],["Risco jurídico e de captação","Fonte, contratante e regras de prestação de contas conhecidas",15],["Valor estratégico","Nova praça, marca, parceiro ou portfólio relevante",20]];
+let SC=MX_CRIT.map(()=>0);
+function vEntrada(){ return vPrio(); }
+function funRender(){
+  let ass=0,pond=0,tot=0;
+  const body=FUN.map((x,i)=>{const w=x.v*x.p/100; pond+=w; tot+=x.v; if(x.s==="ass"||x.s==="conf") ass+=x.v;
+    return `<tr><td class="b">${x.n}<small>${x.o}</small></td><td><span class="tag ${x.s==="ass"||x.s==="conf"?"ok":x.s==="neg"?"bl":x.s==="desc"?"rd":"prop"}">${STAGES[x.s].n}</span></td><td class="num">${fmi(x.v)}</td><td><input type="range" min="0" max="100" step="5" value="${x.p}" data-i="${i}"> <span class="mono" style="font-size:12.5px">${x.p}%</span></td><td class="num"><b>${fmi(w)}</b></td></tr>`;}).join("");
+  $("funTbl").innerHTML=`<thead><tr><th>Oportunidade</th><th>Etapa</th><th style="text-align:right">Valor</th><th>Probabilidade</th><th style="text-align:right">Ponderado</th></tr></thead><tbody>${body}</tbody>`;
+  $("funKpi").innerHTML=`<div class="tile"><div class="v">${fmi(tot)}</div><div class="l">valor total em jogo</div></div><div class="tile"><div class="v g">${fmi(ass)}</div><div class="l">assinado</div></div><div class="tile"><div class="v m">${fmi(pond)}</div><div class="l">funil ponderado pela probabilidade</div></div><div class="tile"><div class="v">${Math.round(pond/tot*100)}%</div><div class="l">do valor total, já descontado o risco</div></div>`;
+  $("funTbl").querySelectorAll("input").forEach(inp=>inp.oninput=e=>{FUN[+inp.dataset.i].p=+inp.value; funUpdate();});
+}
+function funUpdate(){
+  let ass=0,pond=0,tot=0;
+  FUN.forEach((x,i)=>{const w=x.v*x.p/100; pond+=w; tot+=x.v; if(x.s==="ass"||x.s==="conf") ass+=x.v;
+    const tr=$("funTbl").tBodies[0].rows[i]; tr.cells[3].querySelector("span").textContent=x.p+"%"; tr.cells[4].innerHTML="<b>"+fmi(w)+"</b>";});
+  const t=$("funKpi").querySelectorAll(".v"); t[2].textContent=fmi(pond); t[3].textContent=Math.round(pond/tot*100)+"%";
+}
+let MXI=1, MXP=-1;
+function mxCalc(s,inst){const np=MX_CRIT.reduce((t,c,k)=>t+(s[k]||0)*c[2],0); const n=1+(np-100)/400*9; const e=k=>{const ix=MX_CRIT.map((c,q)=>c[0]===k?q:-1).filter(q=>q>=0);return ix.reduce((t,q)=>t+(s[q]||0),0)/ix.length;};
+  const veto=(e("e2")+e("e3"))/2<1.5; const f=MX_FAIXAS.find(x=>n<=x[0]+1e-9)||MX_FAIXAS[4]; return {np,n,score:np*MX_FATOR[inst-1],f,veto};}
+function mxTable(){ const rows=MX_PRESETS.map(p=>({p,r:mxCalc(p.s,p.i)})).sort((x,y)=>y.r.score-x.r.score);
+  $("mxTbl").innerHTML=`<thead><tr><th>Projeto</th><th style="text-align:right">Nota ponderada</th><th style="text-align:right">Fator</th><th style="text-align:right">Score</th><th style="text-align:right">Nota 1–10</th><th>Faixa</th></tr></thead><tbody>${rows.map(({p,r})=>`<tr><td class="b">${p.n}<small>${p.src==="planilha"?"notas da planilha da matriz":"simulação da Diretoria"}${p.ativo?" · contrato em execução":""}</small></td><td class="num">${r.np}</td><td class="num">${MX_FATOR[p.i-1].toFixed(2).replace(".",",")}</td><td class="num">${r.score.toFixed(1).replace(".",",")}</td><td class="num"><b>${r.n.toFixed(1).replace(".",",")}</b></td><td><span class="tag" style="background:${r.f[2]};color:#fff">${r.f[1]}</span></td></tr>`).join("")}</tbody>`;}
+function scRender(){
+  $("mxPre").innerHTML=MX_PRESETS.map((p,i)=>`<button data-p="${i}" class="${MXP===i?"on":""}">${p.n}</button>`).join("")+`<button data-p="-1" class="${MXP===-1?"on":""}">Nova oportunidade</button>`;
+  let last="";
+  $("crit").innerHTML=MX_CRIT.map(([e,n,w,d],i)=>{const h=e!==last?`<div class="mxeixo" style="color:${MX_EIXO[e][1]}">${MX_EIXO[e][0]} · ${MX_CRIT.filter(c=>c[0]===e).reduce((t,c)=>t+c[2],0)}%</div>`:""; last=e;
+    return h+`<div class="crit" style="border-left:3px solid ${MX_EIXO[e][1]}"><div class="top"><b>${n}</b><span class="w">peso ${w}</span></div><small>${d}</small><div class="dots5">${[1,2,3,4,5].map(v=>`<button data-i="${i}" data-v="${v}" class="${SC[i]===v?"on":""}">${v}</button>`).join("")}</div></div>`;}).join("");
+  $("mxI").innerHTML=[1,2,3,4,5].map(v=>`<button data-v="${v}" class="${MXI===v?"on":""}">${v}</button>`).join("");
+  const done=SC.every(v=>v>0); const r=mxCalc(SC,MXI);
+  $("gV").textContent=done?r.n.toFixed(1).replace(".",","):"–"; $("gM").style.left=done?`calc(${(r.n-1)/9*100}% - 1px)`:"0";
+  $("gD").textContent=!done?"Preencha os 11 critérios":r.f[1]; $("gD").style.color=done?r.f[2]:"";
+  $("gS").innerHTML=done?`Nota ponderada <b>${r.np}</b> de 500 · fator ${MX_FATOR[MXI-1].toFixed(2).replace(".",",")} · score <b>${r.score.toFixed(1).replace(".",",")}</b>`:"";
+  $("mxWhy").innerHTML=MXP>=0&&MX_PRESETS[MXP].why?`<p style="margin-top:10px;color:#C9D1E8">${MX_PRESETS[MXP].why}</p>`:"";
+  $("crit").querySelectorAll("button").forEach(b=>b.onclick=()=>{SC[+b.dataset.i]=+b.dataset.v; MXP=-1; scRender();});
+  $("mxI").querySelectorAll("button").forEach(b=>b.onclick=()=>{MXI=+b.dataset.v; scRender();});
+  $("mxPre").querySelectorAll("button").forEach(b=>b.onclick=()=>{MXP=+b.dataset.p; if(MXP>=0){SC=[...MX_PRESETS[MXP].s]; MXI=MX_PRESETS[MXP].i;} else {SC=MX_CRIT.map(()=>0); MXI=1;} scRender();});
+}
+function bindEntrada(){ if(!$("funTbl")) return; funRender(); MXP=MX_PRESETS.findIndex(x=>x.n.includes("OEI")); SC=[...MX_PRESETS[MXP].s]; MXI=1; scRender(); mxTable(); }
+
+/* ---------- governança ---------- */
+function vGov(){
+  return `<section class="sec" style="padding-bottom:20px"><div class="wrap">
+    <div class="secno">F · CENÁRIOS E GOVERNANÇA</div>
+    <h2 class="ttl">Três cenários para <b>2027</b></h2>
+    <p class="lede">Cada cenário tem os gatilhos que indicam que ele está acontecendo e as ações já combinadas. Assim a decisão é tomada antes da crise, e não durante.</p>
+    <div class="scen">
+      <div class="sc"><h4>Otimista</h4><p class="sub">Carteira cresce e o time precisa crescer junto</p><h6>Gatilhos</h6><ul><li>Petrobras assina em 2026 e as cinco negociações do MUP avançam</li><li>IDG vence o chamamento do FMA</li><li>Recife contratado em dezembro</li></ul><h6>Ações</h6><ul><li>Contratar Coordenação de Produção e Assistente de Conteúdo com fonte do MUP e do Recife</li><li>Equipe do FMA migra para o novo acordo</li><li>Avaliar nova praça só com folga no mapa de capacidade</li></ul></div>
+      <div class="sc base"><h4>Base</h4><p class="sub">MUP e MEC Cultural sustentam o ano</p><h6>Gatilhos</h6><ul><li>Petrobras assina até o 1º trimestre</li><li>Um entre Recife e FMA se concretiza</li><li>Captação de R$ 12 mi garante o MAZ de abril/2027 a março/2028</li></ul><h6>Ações</h6><ul><li>Migrar o custo do time do MAZ para o MUP conforme o timesheet</li><li>Manter vagas abertas condicionadas à assinatura</li><li>Revisar a carteira no rito trimestral</li></ul></div>
+      <div class="sc pess"><h4>Pessimista</h4><p class="sub">Patrocínio atrasa e fontes encolhem</p><h6>Gatilhos</h6><ul><li>Petrobras não assina até março</li><li>MAZ sem captação: operação encerra em março</li><li>IDG não vence o FMA e o Recife não contrata</li><li>Meses de equipe garantidos abaixo de 3</li></ul><h6>Ações</h6><ul><li>Congelar contratações e priorizar entregas pagas do MEC Cultural</li><li>Plano de realocação da equipe do FMA</li><li>Levar à Presidência o uso do caixa mínimo ou o ajuste do time</li></ul></div>
+    </div>
+    <p class="note"><span class="tag prop">gatilhos e ações em proposta</span> para validar com o COMEX.</p>
+    ${refBox(["bridgespan","barnes","nff"])}
+
+    <div class="blk"><h3>Portões de decisão por fase</h3><p class="sub">Cada passagem de fase é uma decisão formal, com critérios de parada definidos antes.</p>
+      <div class="gates">
+        ${[["Portão 1","Entrar ou não","Nota da matriz, conta do projeto e capacidade do time.","Nota até 40 ou conta que não paga a equipe e o rateio."],["Portão 2","Assinar o contrato","Proposta aprovada, fonte confirmada e rubricas validadas pelo jurídico.","Fonte sem garantia ou rubrica de rateio vetada."],["Portão 3","Do Masterplan à implantação","Masterplan aceito, orçamento de implantação e captação mínima.","Captação abaixo do mínimo para iniciar obras."],["Portão 4","Abrir ao público","Legalização completa (AVCB, alvarás, seguros) e equipe treinada.","Licença pendente ou seguro vencido."],["Portão 5","Operar ou repassar","Resultado da operação assistida e modelo de gestão definido.","Operação sem fonte de custeio garantida."]].map(([g,t,p,k])=>`<div class="gate"><span class="g">${g}</span><b>${t}</b><p>${p}</p><div class="kill"><b style="font-size:12px;display:inline">Parar se:</b> ${k}</div></div>`).join("")}
+      </div>
+      ${refBox(["mck_gates","itonics"])}
+    </div>
+
+    <div class="blk"><h3>Rito de gestão</h3><p class="sub">Orçamento anual para metas e governança; revisão contínua para decidir.</p>
+      <div class="rito">
+        <div class="rt"><span class="f">Quinzenal</span><b>COMEX</b><p>Projetos ativos, pendências e decisões de portão.</p></div>
+        <div class="rt"><span class="f">Mensal</span><b>Metas e capacidade</b><p>Painel de Metas, timesheet e mapa de capacidade com a equipe.</p></div>
+        <div class="rt"><span class="f">Trimestral</span><b>Previsão contínua</b><p>Revisão de 12 a 18 meses à frente: carteira, funil, custo do time e caixa mínimo.</p></div>
+        <div class="rt"><span class="f">Anual</span><b>Orçamento e realocação</b><p>Orçamento do ano e realocação deliberada do time para onde está o valor.</p></div>
+      </div>
+      ${refBox(["rolling","mck_realloc","mck_nimble","mck_budget"])}
+    </div>
+  </div></section>${footer()}`;
+}
+
+/* ---------- agenda 23/11 ---------- */
+function vAgenda(){
+  const AG=[[4,"Plano e mapa","fundamentos e 13 objetivos"],[9,"Museu do Petróleo","captação, contrato e projetos executivos"],[4,"MEC Cultural","cinco produtos até julho"],[5,"MAZ","Fase 2 até março e captação de R$ 12 mi"],[3,"MUSEDUCA","aditivo e chamamentos da OEI"],[3,"Museu do Recife","proposta e 12 meses de Masterplan"],[3,"FMA","chamamento e volta à carteira"],[5,"Time e finanças","quem paga, quem consome, capacidade"],[4,"Encaminhamentos","decisões da diretoria"]];
+  const C=["#9AA1B8","#2546B8","#D9480F","#2B8A4B","#12AFC4","#F2387C","#5B7F1E","#A3195B","#14213D"];
+  return `<section class="sec" style="padding-bottom:20px"><div class="wrap">
+    <div class="secno">G · REUNIÃO DE 23/11</div>
+    <h2 class="ttl">Projetos 2027 · <b>40 minutos</b></h2>
+    <p class="lede">Dia 23/11, das 14h às 17h30. Pela manhã, o COMEX revisa o orçamento do MAZ.</p>
+    <div class="agenda">${AG.map(a=>`<div class="ag"><div class="t">${a[0]} min</div><div class="n">${a[1]}</div><div class="d">${a[2]}</div></div>`).join("")}</div>
+    <div class="agbar">${AG.map((a,i)=>`<span style="flex:${a[0]};background:${C[i]}"></span>`).join("")}</div>
+    <div class="blk"><h3>Para encaminhar</h3>
+    <ol class="dec">
+      <li><b>Validar o mapa estratégico</b><span>Visão 2030, os 13 objetivos e as metas propostas para 2027.</span></li>
+      <li><b>MUP · captar os R$ 43,1 mi restantes</b><span>Confirmados R$ 97,5 mi: Petrobras (R$ 80 mi), TotalEnergies (R$ 14 mi) e PRIO (R$ 3,5 mi). Em negociação, R$ 33,6 mi com Shell, PRIO, Galp, Equinor e CNOOC.</span></li>
+      <li><b>MUP · prazo do Pronac 262658</b><span>Captação vale até 31/12/2028; a inauguração está prevista para setembro de 2029. Programar a prorrogação.</span></li>
+      <li><b>MAZ · captar R$ 12 mi</b><span>A Fase 2 cobre a operação até março de 2027. Sem captação, o museu fecha e a principal fonte do time some.</span></li><li><b>MUSEDUCA · não entrar nos chamamentos da OEI</b><span>Sinal amarelo: governo novo de oposição, sem interlocutores, contratação fatiada e fora do território. Matriz: nota 4,6 (fraco).</span></li>
+      <li><b>Política de rateio e caixa mínimo</b><span>Aprovar os percentuais e pedir ao jurídico a validação das rubricas por fonte.</span></li>
+      <li><b>Matriz de priorização</b><span>Aprovar critérios, pesos e a regra de quem decide nos casos limítrofes.</span></li>
+      <li><b>FMA · chamamento nº 03/2026</b><span>Proposta até 16/12. O resultado sai em 17/02/2027, já com o novo governo.</span></li>
+      <li><b>Recife · resultado da coleta de preços</b><span>Se contratado em dezembro, prever equipe dedicada a partir de janeiro.</span></li>
+    </ol></div>
+    <div class="blk"><h3>Programação 2027</h3>${gantt()}</div>
+  </div></section>${footer()}`;
+}
+
+/* ---------- referências ---------- */
+function vRefs(){
+  return `<section class="sec"><div class="wrap">
+    <div class="secno">H · FONTES E REFERÊNCIAS</div>
+    <h2 class="ttl">De onde vêm os <b>números e as práticas</b></h2>
+    <div class="blk"><h3>Dados internos</h3><ul class="attn">
+      <li>Plano de trabalho e orçamento detalhado do Museu do Petróleo; Plano de Comunicação e Mídia (contrato Petrobras, parcelas e contrapartidas); proposta de PD&I com a PRIO.</li>
+      <li>MEC Cultural · Masterplan: o que já foi planejado (versão de 10/11/2026).</li>
+      <li>Proposta IDG · Museu do Recife v2.</li>
+      <li>Painel de Metas IDG (metas, timesheet de set–dez/2026), Painel RH e Organograma Time Projetos (folha de out/2026, orçamentos MAZ nov/2026 e jan–abr/2027).</li>
+      <li>Portfólio 2026 da Diretoria de Projetos (missão, metodologia, diferenciais).</li>
+      <li>Edital do Chamamento Público nº 03/2026 (SEAS/FMA, SEI-070001/002257/2026, 06/11/2026) e Termo de Referência.</li></ul></div>
+    <div class="blk"><h3>Práticas de mercado</h3>${Object.values(REFS).map(r=>`<div class="ini" style="margin-top:10px"><b>${r.s}</b><p>${r.p}</p>${r.u?`<div class="row"><a class="go" href="${r.u}" target="_blank" rel="noopener">${r.u.replace(/^https?:\/\//,"").slice(0,80)}…</a></div>`:""}</div>`).join("")}</div>
+  </div></section>${footer()}`;
+}
+
+/* ---------- roteamento ---------- */
+const ROUTES = {inicio:vInicio, portfolio:vPortfolio, capacidade:vCapacidade, time:vTime, governanca:vGov, agenda:vAgenda, referencias:vRefs, priorizacao:vPrio};
+const NAV = [["inicio","Programação 2027"],["priorizacao","Priorização de iniciativas"],["time","Time"]];
+function navHTML(){ return NAV.map(([k,n])=>`<a href="#${k}" data-r="${k}">${n}</a>`).join(""); }
+function route(){
+  let r=(location.hash||"#inicio").slice(1); if(r==="capacidade"){ history.replaceState(null,"","#time"); r="time"; }
+  if(r==="financas"){ history.replaceState(null,"","#inicio"); r="inicio"; }
+  if(r==="entrada"){ history.replaceState(null,"","#priorizacao"); r="priorizacao"; }
+  $("app").onclick=null; $("app").onchange=null;
+  let html;
+  if(OBY[r]) html=vObj(r); else if(P0[r]) html=vProj(r); else html=(ROUTES[r]||vInicio)();
+  $("app").innerHTML=html;
+  const sect = OBY[r]?"inicio":P0[r]?"inicio":(ROUTES[r]&&r!=="portfolio"?r:"inicio");
+  document.querySelectorAll(".nav a,.drawer a").forEach(a=>a.classList.toggle("on",a.dataset.r===sect));
+  $("drawer").classList.remove("open");
+  window.scrollTo(0,0);
+  if(r==="capacidade") bindCap();
+  if(r==="time") bindTime();
+  if(P0[r]&&P0[r].mecEmbed) bindMec();
+  if(P0[r]&&P0[r].musEmbed) bindEmb("musBox",MUS_HTML);
+  if(P0[r]&&P0[r].emc) bindEmb("emcBox",EMC_HTML);
+}
+document.addEventListener("DOMContentLoaded",()=>{
+  $("nav").innerHTML=navHTML(); $("drawer").innerHTML=navHTML(); $("brandLogo").innerHTML=LOGO;
+  $("burger").onclick=()=>$("drawer").classList.toggle("open");
+  window.addEventListener("hashchange",route); route();
+});
+
+/* ---------- Plano de Negócios · Expansão IDG (seção da página inicial) ---------- */
+const PLANO_URL="file:///C:/Users/sergio.mendes/Downloads/plano-negocios-expansao-idg%20(3).html";
+let XPOPEN=false;
+document.addEventListener("click",ev=>{ const b=ev.target.closest("[data-xp]"); if(!b) return;
+  XPOPEN=!XPOPEN; const body=document.getElementById("xpbody"); if(body) body.hidden=!XPOPEN;
+  b.setAttribute("aria-expanded",XPOPEN); b.querySelector(".xp-pm").textContent=XPOPEN?"−":"+"; });
+function expSec(){
+  const caps=[["sumario","01","Sumário"],["categoria","02","Categoria"],["idg","03","O IDG"],["contexto","04","Contexto"],["modelos","05","Modelos"],["solucao","06","Solução"],["pilotos","07","Pilotos"],["financeiro","08","Financeiro"],["implementacao","09","Implantação"],["riscos","10","Riscos"],["indicadores","11","Indicadores"],["decisoes","12","Decisões"]];
+  const passos=[["Selecionar o parceiro.","Organização local com histórico, contas aprovadas e objetivos alinhados."],["Implantar.","O IDG concebe e implanta o equipamento, quando for o caso, por contrato próprio."],["Transição: 12 meses.","A matriz presta serviços de área-meio e forma a liderança local."],["Autonomia.","O parceiro assume a área-meio; o IDG mantém licença, padrões e auditoria anual."],["Renovar ou retirar.","A licença é renovada por desempenho ou a marca é retirada."]];
+  return `<section class="sec xp-hd" id="expansao" style="padding-top:0"><div class="wrap">
+    <button class="xp-tg" data-xp="1" aria-expanded="${XPOPEN}"><span class="xp-pm">${XPOPEN?"−":"+"}</span><span><span class="secno">PLANO DE NEGÓCIOS</span><span class="ttl">Expansão IDG</span></span></button>
+  </div></section>
+  <section class="xp" id="xpbody" ${XPOPEN?"":"hidden"}>
+  <header class="xp-cover"><img src="${IMG.expcover}" alt=""><div class="wrap">
+    <p class="xp-org">Instituto de Desenvolvimento e Gestão</p>
+    <h2>Plano de Negócios<span>Expansão IDG</span></h2>
+    <p class="xp-sub">Expansão nacional por parceiros locais que operam com a marca e a matriz do IDG</p>
+    <span class="xp-tag">IDG [cidade] · Consolidar 2027–2028 · Ampliar a partir de 2029</span>
+    <div class="xp-meta"><div><span>Destinatários</span><b>Presidência e Conselho de Administração</b></div><div><span>Horizonte</span><b>2026–2030</b></div><div><span>Data</span><b>Outubro de 2026</b></div></div>
+  </div></header>
+  <div class="xp-body"><div class="wrap">
+    <figure class="xp-quote"><img src="${IMG.piquet}" alt="Ricardo Piquet, diretor-geral do IDG">
+      <blockquote><p>“Sem saber, criamos uma categoria única no Brasil! O IDG é único no que faz, como faz, por que faz e pra quem faz! Precisamos pensar em consolidar e, em breve, ampliar nosso alcance de uma forma única. Com menos riscos, mais reconhecimento e propósito claro!”</p>
+      <figcaption><b>Ricardo Piquet</b> · Diretor-geral do IDG</figcaption></blockquote></figure>
+    <div class="xp-sol">
+      <div class="xp-eyebrow">06 · A SOLUÇÃO</div>
+      <h3>IDG [cidade]: a marca e a matriz do IDG, a operação do parceiro</h3>
+      <p class="xp-lede">Um parceiro local já existente opera o equipamento com o nome IDG [cidade] e com CNPJ próprio. O IDG não abre filial, não emprega a equipe local e não assina os contratos da operação.</p>
+      <h4>Como funciona</h4>
+      <div class="xp-steps">${passos.map(([t,d],i)=>`<div class="${i===2?"on":""}"><i>${i+1}</i><p><b>${t}</b> ${d}</p></div>`).join("")}</div>
+  <nav class="xp-nav xp-nav-end"><div class="wrap"><span class="xp-brand">IDG<small>Plano de Negócios</small></span>
+    <ul>${caps.map(([id,n,t])=>`<li><a href="${PLANO_URL}#${id}" target="_blank" rel="noopener"><span>${n}</span>${t}</a></li>`).join("")}</ul></div></nav>
+      <a class="xp-open" href="${PLANO_URL}" target="_blank" rel="noopener">Abrir o plano completo →</a>
+    </div>
+  </div></div>
+</section>`;
+}
+
+/* ---------- Itinerância MAZ (página do MAZ) ---------- */
+function itinHTML(){
+  const fmt=[["1","Amazônias no Plural · itinerante","Estande imersivo de realidade virtual","A pessoa entra no estande, coloca os óculos e percorre toda a exposição Amazônias no Plural. Monta em feiras, escolas, centros culturais, eventos e espaços de parceiros."],
+             ["2","Tecnologias amazônicas","Sala Aturá","A maloca com as constelações Baniwa projetadas no teto e a mesa-calendário dos ciclos dos alimentos. Para centros culturais, museus de ciência e unidades do Sesc."]];
+  return `<div class="itin" style="margin-top:14px">
+  <p class="sub">Levar o MAZ para fora do Armazém 4A em 2027, com dois formatos: o estande imersivo e a Sala Aturá. Os demais módulos da exposição ficam fora da itinerância pela complexidade de montagem. Custos ainda a levantar.</p>
+  <div class="itin-hero">
+    <figure><img src="${IMG.mazvr2}" alt="Estande circular do MAZ com experiência de realidade virtual"><figcaption>Estande imersivo · estudo do time do MAZ</figcaption></figure>
+    <figure><img src="${IMG.mazvr1}" alt="Interior do estande com visitantes usando óculos de realidade virtual"><figcaption>Interior: pufes de fibra, óculos e painel "Amazônias no plural"</figcaption></figure>
+  </div>
+  <div class="panel itin-feira"><span class="exp-tag">Formato 1 · leva para qualquer espaço</span><h4>Estande imersivo</h4>
+    <p>O estande circular reproduz a atmosfera do museu (teto de folhas, tapete, pufes de fibra, painéis com grafismos) e oferece uma visita em realidade virtual a toda a exposição Amazônias no Plural. Pode ser montado em feiras, escolas, shoppings, centros culturais e eventos de parceiros. A Feira de Ciência e Tecnologia, em novembro, é uma das possibilidades. É o formato mais barato e rápido, e serve de vitrine do MAZ.</p>
+    <p class="itin-need"><b>Para definir:</b> número de óculos e de sessões por hora · produção do conteúdo 360° (pode partir dos audiovisuais da exposição) · estande reaproveitável, que monta e desmonta várias vezes · patrocínio ou cota dos espaços anfitriões.</p></div>
+  <div class="panel itin-feira" style="margin-top:16px"><span class="exp-tag">Formato 2 · da exposição de longa duração</span><h4>Sala Aturá · Tecnologias amazônicas</h4>
+    <p>Na Área 3 (Técnicas da abundância), a maloca circular tem as constelações Baniwa projetadas no teto, o áudio de cada constelação, almofadas e a mesa-calendário com os alimentos de cada ciclo, a partir do calendário de Francy Baniwa.</p>
+    <p class="itin-need"><b>Leitura técnica:</b> o conteúdo já está produzido (animação, áudios e calendário). Para viajar, a maloca vira um domo desmontável com projeção no teto, e a mesa-calendário segue como móvel independente. Pede sala escura e pé-direito de cerca de 4 m, além da autorização dos autores indígenas para a circulação do conteúdo.</p></div>
+  <h5 class="exp-h5">Dois formatos</h5>
+  <div class="itin-fmt">${fmt.map(f=>`<div><i>${f[0]}</i><b>${f[1]}</b><small>${f[2]}</small><span>${f[3]}</span></div>`).join("")}</div>
+  </div>`;
+}
+
+/* ---------- MUP · dados usados na página do projeto ---------- */
+const FC = {mup:"#2546B8", ccmec:"#D9480F", maz:"#2B8A4B", mazop:"#8CC9A3", museduca:"#12AFC4", fma:"#7FB236", idg:"#A3195B"};
+const fM = (v,d) => { const a=Math.abs(v); if(!v) return "R$ 0"; if(a>=1) return "R$ "+v.toLocaleString("pt-BR",{minimumFractionDigits:d??1,maximumFractionDigits:d??(a>=10?1:2)})+" mi"; return "R$ "+Math.round(v*1000).toLocaleString("pt-BR")+" mil"; };
+const fP = v => v.toLocaleString("pt-BR",{maximumFractionDigits:1})+"%";
+const segC = c => c==="idg"?FC.idg:c==="tax"?"#9AA1B8":FC[c];
+const FPJ = [{k:"mup", split:[{"n":"Implantação","pct":75,"v":105.425554,"c":"mup","it":[["Expografia",45.272134,[["Projeto expográfico Longa Duração (estudo, anteprojeto, executivo e acompanhamento)",0.977701],["Projeto expográfico Temporária (estudo, anteprojeto, executivo e acompanhamento)",0.19554],["Projeto de iluminação (longa + temporária)",0.146655],["Projeto de tecnologia (longa + temporária)",0.586621],["Projeto de acústica (longa + temporária)",0.078216],["Projeto de sonorização (longa + temporária)",0.078216],["Projeto de automação (longa + temporária)",0.078216],["Projeto estrutural (longa + temporária)",0.19554],["Projeto de elétrica (longa + temporária)",0.146655],["Consultoria de expografia",0.19554],["Consultorias técnicas",0.09777],["Comunicação visual das exposições",0.342195],["Cenotécnica (longa + temporária) - mão de obra e materiais",24.256768],["Instalações de iluminação (longa + temporária)",0.412365],["Instalações de tecnologia (longa + temporária)",0.606419],["Instalações de acústica (longa + temporária)",0.169797],["Instalações de sonorização (longa + temporária)",0.242568],["Instalações de automação (longa + temporária)",0.363852],["Instalações de elétrica (longa + temporária)",0.606419],["Instalação da comunicação visual das exposições",0.194054],["Equipamentos exposição (projetores, telas, tablets, sonorização e computadores)",9.777013],["Luminárias e acessórios de iluminação",1.955403],["Material de acústica",1.466552],["Equipamentos para automação",0.586621],["Material de elétrica",0.586621],["Material gráfico",0.684391],["Montagem fina",0.244425]]],["Conteúdo",16.337388,[["Curadoria",1.055917],["Assistencia de curadoria",0.563156],["Pesquisa",0.375437],["Guia de escutas",0.068439],["Consultorias de conteúdo",0.488851],["Consultorias educativo",0.19554],["Plano museológico",0.09777],["Produção de conteúdo",1.368782],["Produção de conteúdo audiovisual",3.715265],["Roteiro",0.391081],["Redação de textos",0.19554],["Tradução de textos",0.19554],["Produção de trilha sonora",0.19554],["Interativos",1.759862],["Licenciamento / direitos autorais",0.782161],["Obra comissionada (projeto/fee + produção)",4.888506]]],["Obras e instalações · edifício novo (anexo)",12.684484,[["Demolições / Movimento de terra",0.119292],["Infraestrutura",0.522534],["Estruturas",4.11505],["Impermeabilização",0.160447],["Fechamentos e vedações",0.350576],["Instalações hidráulicas",0.69436],["Instalações elétricas",0.8101],["Sistema de climatização",1.120276],["Automação",0.364309],["Esquadrias de alumínio",1.639917],["Serralheria",0.903157],["Revestimento de piso",0.756881],["Forros",0.282462],["Pintura",0.13329],["Luminárias",0.283991],["Elevador e equipamentos",0.265039],["Marcenaria e mobiliários",0.082107],["Comunicação visual e acessibilidade",0.080696]]],["Obras e instalações · edifício principal",12.671978,[["Demolições / Movimento de terra",0.434219],["Infraestrutura",0.667492],["Estruturas",1.936963],["Impermeabilização",0.052418],["Fechamentos e vedações",0.801838],["Instalações hidráulicas",0.651076],["Instalações elétricas",1.894255],["Sistema de climatização",1.580665],["Automação",1.098325],["Esquadrias de madeira",0.015561],["Esquadrias de alumínio",0.139671],["Serralheria",0.020036],["Revestimento de piso",0.921499],["Forros",0.200958],["Pintura",0.3035],["Louças, metais, bancadas e acessórios",0.054738],["Luminárias",0.701359],["Elevador e equipamentos",0.596695],["Marcenaria e mobiliários",0.359047],["Comunicação visual e acessibilidade",0.241662]]],["Facilities e implantação administrativa do museu",8.637013,[["Segurança predial",1.642538],["Limpeza e conservação",1.173242],["Coleta de lixo",0.821269],["Brigadista",0.703945],["Luz e água",1.290566],["Seguro do edifício",0.611063],["Impostos (emissão das notas para VNI) 12,6%",0.923928],["Implantação da bilheteria",0.09777],["Computadores sala administrativa",0.199451],["Mobiliário (administrativo)",0.488851],["Estrutura de TI",0.488851],["Licenças de softwares",0.175986],["Despachante",0.019554]]],["Auditório",3.617495,[["Obras de adaptação",0.391081],["Mobiliário",0.782161],["Equipamentos",1.955403],["Instalações",0.488851]]],["Projetos executivos para obra",3.099154,[["Gerenciamento e acompanhamento de projetos",0.263979],["Projeto \"as built\" do edifício",0.146655],["Compatibilização de projetos",0.09777],["Arquitetura",0.627042],["Avaliação e reforço estrutural",0.286326],["Segurança contra incêndio",0.117324],["Instalação de esgoto sanitário e águas pluviais",0.024838],["Hidráulica",0.034509],["Ajuste de climatização/acondicionamento museográfico",0.09777],["Projeto de instalações de sonorização",0.19554],["Projeto de iluminação",0.19554],["Instalações elétricas",0.112375],["Automação",0.127101],["Acústica",0.146655],["Lógica, TI e segurança",0.19554],["Paisagismo",0.19554],["Consultoria em acessibilidade",0.078216],["Consultoria em restauro e patrimônio histórico",0.078216],["Consultoria de gerenciamento de recursos ambientais / sustentabilidade",0.078216]]],["Serviços preliminares e comuns aos dois prédios",1.668687,[["Gerenciamento da obra",0.527959],["Serviços preliminares (montagem do canteiro de obras)",0.358268],["Áreas externas",0.328162],["Locações e equipamentos",0.224575],["Limpeza, proteções e manutenção de canteiro",0.229724]]],["Acessibilidade",1.437221,[["Consultoria de acessibilidade",0.09777],["Acessibilidade de conteúdo exposições de longa e temporária (audio descrição, tradução em libra",0.782161],["Webapp Museu",0.215094],["Acessibilidade espacial (pisos táteis, sinalização, mapas táteis)",0.342195]]]]}]}];
+/* ---------- MUP · página do projeto: receitas no modelo do quadro de patrocinadores e despesas iguais à projeção ---------- */
+const MUPCONF=[["Petrobras",[1,41.114,22.886,15]],["PRIO",[3.5,0,0,0]],["TotalEnergies",[0,11.2,2.8,0]]];
+const MUPNEG=[["Shell",7],["PRIO",7],["Galp",7],["Equinor",5.6],["CNOOC",7]];
+const fR = v => v ? "R$ "+(v*1e6).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2}) : "";
+function mupRecHTML(){
+  const Y=["2026","2027","2028","2029"], tot=Y.map((_,i)=>MUPCONF.reduce((t,r)=>t+r[1][i],0)), T=tot.reduce((a,b)=>a+b,0), mx=Math.max(...tot), nT=MUPNEG.reduce((t,r)=>t+r[1],0);
+  return `<div class="mrec">
+    <div class="mrec-hd"><div class="mrec-tot"><small>Total confirmado</small><b>${fR(T)}</b><em>${(T/140.567405*100).toLocaleString("pt-BR",{maximumFractionDigits:0})}% dos R$ 140,6 mi do projeto</em></div><span>Desembolso confirmado distribuído em 4 exercícios: 2026 · 2027 · 2028 · 2029</span></div>
+    <div class="mrec-grid">
+      <div>
+        <div class="twrap"><table class="mtb"><thead><tr><th>Patrocinador</th>${Y.map(y=>`<th class="num">Pagamentos ${y}</th>`).join("")}<th class="num">Total</th></tr></thead>
+        <tbody>${MUPCONF.map(([n,v])=>`<tr><td class="nm">${n}</td>${v.map(x=>`<td class="num">${fR(x)}</td>`).join("")}<td class="num">${fR(v.reduce((a,b)=>a+b,0))}</td></tr>`).join("")}</tbody>
+        <tfoot><tr><td>Total geral</td>${tot.map(x=>`<td class="num">${fR(x)}</td>`).join("")}<td class="num">${fR(T)}</td></tr></tfoot></table></div>
+        <div class="twrap"><table class="mtb neg"><thead><tr><th>Empresas em negociação</th><th class="num">Valor em negociação</th></tr></thead>
+        <tbody>${MUPNEG.map(([n,v])=>`<tr><td class="nm">${n}</td><td class="num">${fR(v)}</td></tr>`).join("")}</tbody>
+        <tfoot><tr><td>Total geral</td><td class="num">${fR(nT)}</td></tr></tfoot></table></div>
+        <p class="note">Com as cinco negociações, o projeto chega a ${fR(T+nT)}; para os ${fR(140.567405)} do orçamento faltam ${fR(140.567405-T-nT)} sem negociação aberta.</p>
+      </div>
+      <div class="mchart"><h5>Recurso confirmado por ano</h5><div class="mbars">${tot.map((x,i)=>`<div class="mb"><small>${fM(x)}</small><i style="height:${x/mx*85}%"></i><span>Pagamentos<br>${Y[i]}</span></div>`).join("")}</div></div>
+    </div></div>`;
+}
+const PDOPEN=new Set();
+function mupDespHTML(){
+  const p=FPJ.find(x=>x.k==="mup");
+  const desp=p.split.slice(0,1).map((s,si)=>{ const key=`pd${si}`, o=PDOPEN.has(key), c=segC(s.c);
+    let h=`<div class="dg"><button class="dg-h" data-pd="${key}" style="--c:${c}"><span class="fx-tg sm ${o?"on":""}">${o?"−":"+"}</span><i></i><b>${s.n}</b><em>${fP(s.pct)}</em><strong>${fM(s.v)}</strong></button>`;
+    if(o) h+=`<div class="dg-b">${s.it.map((r,j)=>{ const kk=`${key}-${j}`, sub=r[2], so=PDOPEN.has(kk);
+      return `<div class="fs-it ${sub?"has":""}" ${sub?`data-pd="${kk}"`:""}><span>${sub?`<u>${so?"−":"+"}</u>`:""}${r[0]}</span><b>${fM(r[1])}</b><em style="width:${r[1]/s.v*100}%;background:${c}"></em></div>${sub&&so?`<div class="fs-sub">${sub.map(x=>`<div><span>${x[0]}</span><b>${fM(x[1])}</b></div>`).join("")}</div>`:""}`; }).join("")}</div>`;
+    return h+`</div>`; }).join("");
+  return `<div class="fdes"><div class="dgs">${desp}</div></div>`;
+}
+document.addEventListener("click",e=>{ const t=e.target.closest("[data-pd]"); if(!t) return; const k=t.dataset.pd; PDOPEN.has(k)?PDOPEN.delete(k):PDOPEN.add(k); const el=document.getElementById("pdesp"); if(el) el.innerHTML=mupDespHTML(); });
+
+</script>
+</body>
+</html>
