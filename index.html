@@ -1,19 +1,12 @@
-<!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Diretoria de Projetos IDG · Programação 2027 · Conselho</title><style>body{font:16px system-ui,sans-serif;background:#f6f5f1;color:#14213d;padding:36px;text-align:center}</style></head>
-<body><p id="status">Carregando a Programação 2027...</p>
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IDG · Projetos 2027</title></head>
+<body><p id="loading" style="font-family:Arial,sans-serif;padding:2rem">Carregando painel de Projetos 2027…</p>
 <script>
-(async () => {
-  try {
-    const base = 'site-2027-20261201/part-';
-    const paths = Array.from({length:28}, (_,i)=>base+String(i+1).padStart(3,'0')+'.txt');
-    const pieces = await Promise.all(paths.map(async path => {
-      const response=await fetch(path, {cache:'no-cache'});
-      if(!response.ok) throw new Error('Falha ao carregar '+path+' ('+response.status+')');
-      return response.text();
-    }));
-    const html=pieces.join('');
-    if(!html.startsWith('<!DOCTYPE html>')||!html.trimEnd().endsWith('</html>'))throw new Error('Conteúdo incompleto');
-    document.open(); document.write(html); document.close();
-  }catch(e){document.getElementById('status').textContent='Não foi possível carregar a apresentação: '+e.message;}
+(async()=>{
+ try {
+ const paths=["html-parts/parte-01.txt","html-parts/parte-02.txt","html-parts/parte-03.txt","html-parts/parte-04.txt","html-parts/parte-05.txt","html-parts/parte-06.txt","html-parts/parte-07.txt","html-parts/parte-08.txt","html-parts/parte-09.txt","html-parts/parte-10.txt","html-parts/parte-11.txt","html-parts/parte-12.txt","html-parts/parte-13.txt","html-parts/parte-14.txt"];
+ const parts=await Promise.all(paths.map(async p=>{const r=await fetch(p,{cache:"no-cache"});if(!r.ok)throw new Error(p+" HTTP "+r.status);return r.text()}));
+ document.open();document.write(parts.join(""));document.close();
+ }catch(err){document.getElementById("loading").textContent="Não foi possível carregar o painel: "+err.message;console.error(err)}
 })();
-</script></body></html>
+</script><noscript>Este painel requer JavaScript.</noscript></body></html>
