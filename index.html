@@ -1043,6 +1043,22 @@ body.stage-on footer,body.stage-on .stripe{display:none}
 .pv:has(.kx) .tx,.pv:has(.hl) .tx,.pv:has(.kbig) .tx{padding-top:clamp(18px,2.4vw,30px)}
 .pv:has(.kx) .kp,.pv:has(.hl) .kp,.pv:has(.kbig) .kp{margin-top:16px}
 .pv .kp .kx{grid-column:1/-1;padding:12px 16px}
+.pv .rt{position:relative}
+.pv .kp [data-hasmore]{position:relative;padding-right:52px}
+.pv .kmore{position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:50%;border:2px solid #A3195B;background:#fff;color:#A3195B;font:700 18px/1 var(--head);cursor:pointer;display:grid;place-items:center;transition:background .2s,color .2s}
+.pv .kmore:hover,.pv .kmore:focus-visible{background:#A3195B;color:#fff;outline:none}
+.pv .pv-more{position:absolute;inset:0;background:#fff;z-index:5;display:flex;flex-direction:column;opacity:0;transform:translateY(12px);transition:opacity .25s ease,transform .25s ease}
+.pv .pv-more.on{opacity:1;transform:none}
+.pv .pm-hd{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:clamp(20px,2.6vw,34px) clamp(22px,3vw,40px) 12px;border-bottom:1px solid #ECE8E1}
+.pv .pm-hd h3{font-family:var(--head);font-weight:800;font-size:clamp(22px,2.2vw,30px);color:var(--ink);margin:0;letter-spacing:0;text-transform:none}
+.pv .pm-x{flex:0 0 40px;height:40px;border-radius:50%;border:2px solid #A3195B;background:#A3195B;color:#fff;font:700 22px/1 var(--head);cursor:pointer}
+.pv .pm-x:hover{background:#7d1245;border-color:#7d1245}
+.pv .pm-bd{overflow:auto;padding:16px clamp(22px,3vw,40px) 28px;color:#2a3550;font-size:clamp(14px,1.1vw,16px);line-height:1.6}
+.pv .pm-bd p{margin:0 0 12px;font-size:clamp(14px,1.1vw,16px);line-height:1.6;color:#2a3550}
+.pv .pm-bd h4{font-family:var(--head);font-size:15px;color:var(--ink);margin:16px 0 6px}
+.pv .pm-bd ul{margin:0 0 12px}
+.pv .pm-bd li{border-top:0;padding:5px 0 5px 16px;font-size:inherit}
+.pv .pm-bd li b{color:var(--ink)}
 .pv .kp .kbig{grid-column:1/-1}
 .pv .kp .kbig small{font-size:clamp(14px,1.15vw,16px);line-height:1.45;color:#2a3550;margin-top:6px}
 .pv .kp .hl{background:var(--ink);color:#fff}
@@ -1361,7 +1377,7 @@ maz:{
   status:"Aberto ao público", pill:"R$ 5,4 mi · Fase 2", big:"até mar/2027", biglbl:"operação coberta pela Fase 2",
   img:"maz", img2:"maz2", galA:"mazg1", galB:"mazg2", cap1:"Estudantes no MAZ, exposição Amazônias no Plural", cap2:"Percurso \"As Amazônias antes das Amazônias\"",
   lede:"Museu concebido e implantado pelo IDG no Armazém 4A, reaberto ao público em 03/11/2026. A Fase 2 tem R$ 5,4 mi de receita e cobre a operação até março de 2027. A estratégia é captar R$ 12 mi para manter o museu aberto de abril de 2027 a março de 2028, em vez de fechar em março.",
-  kpis:[["Nov/2026","reinauguração com a exposição Amazônias no Plural"],["mar/2027","até onde a operação está coberta"],["R$ 12 mi","captação para operar de abr/2027 a mar/2028"],["~R$ 1 mi","custo médio mensal da operação 2027"]],
+  kpis:[["Nov/2026","reinauguração com a exposição Amazônias no Plural"],["mar/2027","até onde a operação está coberta"],["Estande imersivo de RV","com óculos de realidade virtual, o visitante percorre toda a Amazônias no Plural; monta em feiras, escolas, centros culturais e eventos","","Itinerância 1",0,"aplural"],["Sala Aturá","maloca com as constelações Baniwa no teto e a mesa-calendário dos alimentos; para centros culturais, museus de ciência e Sesc","","Itinerância 2",0,"atura"],["R$ 12 mi","captação para operar de abr/2027 a mar/2028","hl"],["~R$ 1 mi","custo médio mensal da operação 2027","hl"]],
   acomp:{t:"Acompanhamento da operação", sub:"Até o fim da Fase 2, em março de 2027, a Diretoria de Projetos apoia a gestão orçamentária do MAZ, com Camila Costa, e leva os números à reunião de diretoria",
     l:{t:"O que a Diretoria de Projetos acompanha", items:[["Despesas","Aprovação das despesas da operação, conferidas contra o orçamento da Fase 2"],["Entradas","Recursos a receber e saldo das contas do projeto"],["Orçado × realizado","Fechamento mensal, com a projeção de caixa até março"],["Diretoria","Resumo mensal dos números do MAZ para a reunião de diretoria"]]},
     r:{t:"Rotina com Camila Costa", items:[["Semanal","Despesas a aprovar e pagamentos da semana"],["Mensal","Fechamento orçado × realizado e saldo projetado"],["Reunião de diretoria","Números do MAZ e decisões pendentes"],["mar/2027","Fechamento da Fase 2 e passagem do acompanhamento"]]}},
@@ -2032,9 +2048,43 @@ function pvPhoto(k,p){
   if(!G) return `<div class="pph"><img src="${IMG[p.img]}" alt="">${p.cap1?`<figcaption>${p.cap1}</figcaption>`:""}</div>`;
   return `<div class="pph" data-gal="1">${G.map(([im,c,op],j)=>`<img class="${j?"":"on"}" src="${IMG[im]}" alt="${c}" data-cap="${c}"${op?` style="object-position:${op} 50%"`:""}>`).join("")}<figcaption${G[0][1]?"":" hidden"}>${G[0][1]}</figcaption><div class="pdots">${G.map((_,j)=>`<i class="${j?"":"on"}"></i>`).join("")}</div></div>`;
 }
+const PV_MORE = {
+  aplural: {t:"Amazônias no Plural", h:`<p>“Amazônias no Plural” é a exposição de longa duração do Museu das Amazônias. A ideia que a organiza é que não existe uma Amazônia só: há muitas, que existiram e convivem num território vasto, com diferentes nações, vegetações, cidades e culturas.</p>
+<p>A exposição foi construída a partir de um plano de escutas com 91 agentes e organizações de oito países amazônicos, entre povos indígenas, quilombolas, ribeirinhos, cientistas, artistas e ativistas. O Museu Paraense Emílio Goeldi foi o parceiro científico. A curadoria é feminina, com três curadoras e três curadoras assistentes, e une pesquisa científica e saberes tradicionais.</p>
+<h4>O percurso tem seis áreas</h4>
+<ul>
+<li><b>Amazônias antes das Amazônias:</b> a formação geológica da região ao longo de milhões de anos, num caminho que evoca as palafitas onde vivem muitas comunidades.</li>
+<li><b>Diversidade como Essência:</b> a ligação entre tudo o que existe no bioma. Montanhas, manguezais, rios, aves, insetos e onças aparecem ao lado das línguas dos povos e dos ritmos da floresta e das cidades, numa espiral feita de cortinas de taboa.</li>
+<li><b>Tecnologias Ancestrais:</b> os saberes sofisticados criados há milhares de anos por povos originários e comunidades tradicionais, como a cerâmica, e ainda transmitidos de geração em geração.</li>
+<li><b>Técnicas da Abundância:</b> a fartura que nasce do fazer coletivo e de outras formas de entender o tempo e o território.</li>
+<li><b>Crises e Contradições:</b> os impactos sociais e ambientais da exploração econômica e da ocupação predatória, que põem em risco povos, culturas, animais e plantas.</li>
+<li><b>Soluções do Bem-Viver:</b> a resposta às crises, com maneiras amazônidas de construir coletivamente um futuro desejado, sob um céu de miritis iluminados.</li>
+</ul>
+<p>Mais do que falar sobre a Amazônia, a exposição dá voz a quem vive, cria arte e produz conhecimento nela, e convida o visitante a refletir sobre o presente e o futuro da região e do planeta.</p>`},
+  atura: {t:"Sala Aturá", h:`<p>A Sala Aturá fica na área “Técnicas da Abundância”. O nome vem dos aturás, cestos que os povos indígenas usam para carregar a colheita. A arquitetura reproduz esse trançado com ripados inspirados nos “caqueados”, os recortes e padrões em madeira que são a assinatura dos mestres carpinteiros ribeirinhos da Ilha do Marajó e de outras regiões.</p>
+<p>O espaço funciona como um planetário. No teto, são projetadas as constelações do povo Baniwa, e o calendário Baniwa relaciona o tempo de plantar, colher, pescar e caçar com o movimento dessas estrelas. Esse calendário tem dez estações, cada uma com nome de um peixe, uma fruta, uma ave ou um sapo. A sala mostra que, para esse povo, o tempo é cíclico, e não linear.</p>
+<p>No centro, uma mesa de feira redonda de madeira serve de ponto de encontro. Ela é inspirada nos “computadores caipiras” do Museu do Marajó, painéis analógicos e interativos que ensinam sobre roças e alimentos. Numa das paredes, um painel feito de papel de miriti lembra os currais de pesca dos maretórios, os territórios de maré onde vivem comunidades extrativistas e pescadoras. Esse painel recebe fotografias de roças, pesca, feiras e alimentos.</p>`}
+};
+function pvMoreOpen(id){
+  const rt=document.querySelector(".pv .rt"), M=PV_MORE[id]; if(!rt||!M) return;
+  pvMoreClose(true);
+  const d=document.createElement("div"); d.className="pv-more"; d.setAttribute("role","region"); d.setAttribute("aria-label",M.t);
+  d.innerHTML=`<div class="pm-hd"><h3>${M.t}</h3><button class="pm-x" data-moreclose="1" aria-label="Fechar">−</button></div><div class="pm-bd">${M.h}</div>`;
+  rt.appendChild(d); requestAnimationFrame(()=>d.classList.add("on")); d.querySelector(".pm-x").focus({preventScroll:true});
+}
+function pvMoreClose(now){
+  const d=document.querySelector(".pv .pv-more"); if(!d) return false;
+  if(now){ d.remove(); return true; }
+  d.classList.remove("on"); setTimeout(()=>d.remove(),250); return true;
+}
+document.addEventListener("click",e=>{
+  const mo=e.target.closest("[data-more]"); if(mo){ e.stopPropagation(); pvMoreOpen(mo.dataset.more); return; }
+  if(e.target.closest("[data-moreclose]")){ e.stopPropagation(); pvMoreClose(); }
+},true);
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&document.querySelector(".pv .pv-more")){ e.stopImmediatePropagation(); pvMoreClose(); } },true);
 function pvHTML(k){
   const p=P0[k], v=CARDV[k]||[], st=CSTAT[k]||[];
-  const kp=(p.kpis||[]).map(([n,t,f,lb,w])=>f==="hl"?`<div class="hl"${w?' style="grid-column:1/-1"':""}><span class="emc-k">${lb||"Novo desafio"}</span><b>${n}</b><small>${t}</small></div>`:`<div${f==="big"?' class="kbig"':f==="wide"?' style="grid-column:1/-1"':""}><b>${n}</b><small>${t}</small></div>`).join("");
+  const kp=(p.kpis||[]).map(([n,t,f,lb,w,mo])=>f==="hl"?`<div class="hl"${w?' style="grid-column:1/-1"':""}><span class="emc-k">${lb||"Novo desafio"}</span><b>${n}</b><small>${t}</small></div>`:`<div${f==="big"?' class="kbig"':f==="wide"?' style="grid-column:1/-1"':""}${mo?' data-hasmore="1"':""}>${lb?`<span class="emc-k">${lb}</span>`:""}<b>${n}</b><small>${t}</small>${mo?`<button class="kmore" data-more="${mo}" aria-label="Saiba mais: ${n}">+</button>`:""}</div>`).join("");
   const at=(p.attn||[]).map(x=>`<li>${x}</li>`).join("");
   const ix=MZ_KEYS.indexOf(k), pr=MZ_KEYS[(ix+MZ_KEYS.length-1)%MZ_KEYS.length], nx=MZ_KEYS[(ix+1)%MZ_KEYS.length];
   return `${pvPhoto(k,p)}
