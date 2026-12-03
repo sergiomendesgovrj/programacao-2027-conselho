@@ -1101,6 +1101,8 @@ body.stage-on footer,body.stage-on .stripe{display:none}
 }
 @media (prefers-reduced-motion:reduce){.pv,.pv .tx,.mz button,.mz button img,.pv-back{transition:none}}
 .pr-crt{font:700 clamp(20px,2vw,26px) var(--head);color:var(--ink);margin:34px 0 8px}
+.pr-lede2{margin:6px 0 18px}
+.pr-fb .pr-formula{margin:6px 0 18px}
 .pr-calc{margin:6px 0 0;padding-left:20px;display:grid;gap:10px}
 .pr-calc li{line-height:1.55}
 .pr-eq{display:inline-block;font-family:var(--mono);font-size:.92em;background:#EEF1F6;border-radius:6px;padding:2px 8px;margin:2px 0}
@@ -1109,15 +1111,16 @@ body.stage-on footer,body.stage-on .stripe{display:none}
 .pr-fxs span b{color:var(--c)}
 .pr-cols{display:flex;gap:4px;align-items:flex-start;margin:10px 0 26px}
 .pr-col{min-width:0;display:flex;flex-direction:column}
-.pr-axb{all:unset;box-sizing:border-box;cursor:pointer;background:var(--c);color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px;min-height:56px;transition:filter .2s}
+.pr-axb{all:unset;box-sizing:border-box;cursor:pointer;background:var(--c);color:#fff;padding:18px 20px;display:flex;align-items:center;gap:14px;min-height:128px;transition:filter .2s}
+.pr-axt{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
 .pr-col:first-child .pr-axb{border-radius:12px 0 0 12px}
 .pr-col:last-child .pr-axb{border-radius:0 12px 12px 0}
 .pr-col .pr-axb.on{border-radius:12px 12px 0 0}
 .pr-axb:hover{filter:brightness(1.08)}
 .pr-axb:focus-visible{outline:3px solid #F2C200;outline-offset:-3px}
 .pr-axb b{font:700 22px var(--head);white-space:nowrap}
-.pr-axb span{font-size:14px;font-weight:600;line-height:1.2;flex:1;min-width:0}
-.pr-axpm{font-style:normal;flex:0 0 28px;height:28px;border:2px solid rgba(255,255,255,.85);border-radius:50%;display:grid;place-items:center;font:700 17px/1 var(--head)}
+.pr-axt>span{font:700 22px/1.15 var(--head)}
+.pr-axpm{font-style:normal;flex:0 0 36px;height:36px;border:2px solid rgba(255,255,255,.85);border-radius:50%;display:grid;place-items:center;font:700 21px/1 var(--head)}
 .pr-axbody{background:#fff;border:2px solid var(--c);border-top:0;border-radius:0 0 12px 12px;padding:6px 14px 10px;animation:prax .25s ease}
 .pr-axbody .pr-ex{border:0;padding:0;margin:0}
 .pr-axbody .pr-rub li{font-size:13px}
@@ -1926,8 +1929,9 @@ function prioSec(){
 function prCalcHTML(){
   const ex=PR_PROJ.find(x=>x.k==="mup")||PR_PROJ[0], ep=prPond(ex.s), es=pr10(ep), ef=prFx(es);
   const lo=[1].concat(PR_FX.slice(0,4).map(f=>f[0]));
-  return `<ol class="pr-calc">
-    <li><b>Nota de cada critério.</b> Cada iniciativa recebe uma nota de 1 a 5 em cada um dos 11 critérios, seguindo a régua do critério (abra os eixos abaixo para ver).</li>
+  return `<div class="pr-formula"><div><small>Nota ponderada</small><b>Σ nota × peso</b><em>de 100 a 500</em></div><i>=</i><div class="fin"><small>Score final</small><b>Nota de 1 a 10</b><em>decide a faixa</em></div></div>
+  <ol class="pr-calc">
+    <li><b>Nota de cada critério.</b> Cada iniciativa recebe uma nota de 1 a 5 em cada um dos 11 critérios, seguindo a régua do critério (abra os eixos acima para ver).</li>
     <li><b>Nota ponderada.</b> Cada nota é multiplicada pelo peso do seu critério, e os 11 resultados são somados. Como os pesos somam 100, a nota ponderada vai de <b>100</b> (todas as notas 1) a <b>500</b> (todas as notas 5).</li>
     <li><b>Score final.</b> A nota ponderada é levada para a escala de 1 a 10: <span class="pr-eq">score = 1 + 9 × (nota ponderada − 100) ÷ 400</span>. Assim, 100 vira 1,0; 300 vira 5,5; e 500 vira 10.</li>
     <li><b>Faixa.</b> O score define a faixa da iniciativa:<div class="pr-fxs">${PR_FX.map((f,i)=>`<span style="--c:${f[2]}"><b>${f[1]}</b>${i===0?`até ${prN(f[0])}`:i===4?`acima de ${prN(PR_FX[3][0])}`:`${prN(lo[i])} a ${prN(f[0])}`}</span>`).join("")}</div></li>
@@ -1937,12 +1941,10 @@ function prCalcHTML(){
 function prBody(){
   const crit=PR_EIXOS.map(e=>`<div class="pr-ex" style="--c:${e.c}">${e.cr.map(j=>prFold("c"+j,`${PR_CRIT[j][0]} <span class="pr-w">peso ${PR_CRIT[j][1]}</span>`,`<p class="pr-q">${PR_CRIT[j][2]}</p><ol class="pr-rub" reversed>${[4,3,2,1,0].map(v=>`<li><span class="pr-dot n${v+1}">${v+1}</span>${PR_CRIT[j][3][v]}</li>`).join("")}</ol>`)).join("")}</div>`);
   return `
-    <p class="lede">Nenhum projeto começa sem passar pela matriz. Cada iniciativa recebe notas de 1 a 5 em 11 critérios, organizados em 3 eixos e com pesos que somam 100.</p>
-    <div class="pr-formula"><div><small>Nota ponderada</small><b>Σ nota × peso</b><em>de 100 a 500</em></div><i>=</i><div class="fin"><small>Score final</small><b>Nota de 1 a 10</b><em>decide a faixa</em></div></div>
-    ${prFold("calc","Como chegamos a essas notas",prCalcHTML())}
     <h3 class="pr-crt">Os 11 critérios e o que vale cada nota</h3>
-    <p class="pr-axcap">Peso de cada eixo na nota, em pontos (somam 100) · clique no + de um eixo para ver os critérios</p>
-    <div class="pr-cols">${PR_EIXOS.map((e,ix)=>{ const op=PRAX.has(ix); return `<div class="pr-col" style="flex:${e.p} 1 0;--c:${e.c}"><button class="pr-axb${op?" on":""}" data-prax="${ix}" aria-expanded="${op}"><b>${e.p}<small> pts</small></b><span>${e.n}</span><i class="pr-axpm">${op?"−":"+"}</i></button>${op?`<div class="pr-axbody">${crit[ix]}</div>`:""}</div>`; }).join("")}</div>
+    <p class="lede pr-lede2">Nenhum projeto começa sem passar pela matriz. Cada iniciativa recebe notas de 1 a 5 em 11 critérios, organizados em 3 eixos e com pesos que somam 100.</p>
+    <div class="pr-cols">${PR_EIXOS.map((e,ix)=>{ const op=PRAX.has(ix); return `<div class="pr-col" style="flex:${e.p} 1 0;--c:${e.c}"><button class="pr-axb${op?" on":""}" data-prax="${ix}" aria-expanded="${op}"><span class="pr-axt"><span>${e.n}</span><b>${e.p}<small> pts</small></b></span><i class="pr-axpm">${op?"−":"+"}</i></button>${op?`<div class="pr-axbody">${crit[ix]}</div>`:""}</div>`; }).join("")}</div>
+    ${prFold("calc","Como chegamos a essas notas",prCalcHTML())}
     ${prFold("sim","Simulador: avaliar uma nova iniciativa",`<p class="pr-q">Escolha as notas de cada critério (passe o mouse sobre o número para ver a régua). O resultado é calculado com a mesma fórmula da planilha.</p><div id="prSimBox">${prSimHTML()}</div>`)}
     <p class="pr-src">Fonte: Matriz de priorização de iniciativas, modelo oficial (planilha atualizada). Escala de 1 a 10: 1 + 9 × (nota − 100) ÷ 400, com teto de 10.</p>
 `;
