@@ -939,6 +939,15 @@ details.fold.ftbig>summary h3{font-family:Inter,system-ui,sans-serif;font-weight
 .pr-se{margin-bottom:12px}
 .pr-se h6{font:700 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--c);margin:0 0 6px;border-left:4px solid var(--c);padding-left:8px}.pr-se h6 span{color:var(--ink-3)}
 .pr-sr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--chip)}
+.pr-sr{position:relative}.pr-sr.tip,.pr-sr:hover,.pr-sr:focus-within{z-index:60}
+.pr-sr .t{font-size:13.5px;color:var(--ink);cursor:help;outline:0}
+.pr-ii{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;border:1.2px solid var(--ink-3);color:var(--ink-3);font:700 10px/1 var(--mono);font-style:normal;margin-left:6px;vertical-align:1px}
+.pr-tip{display:none;position:absolute;left:0;top:calc(100% - 2px);z-index:20;width:min(460px,100%);background:var(--ink);color:#fff;border-radius:10px;padding:12px 14px;font-size:13.5px;line-height:1.45;box-shadow:0 0 0 3px #fff,0 10px 30px rgba(10,20,40,.35);pointer-events:none}
+.pr-tip b{display:block;font:700 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#F7B6D2;margin-bottom:4px}
+.pr-tip em b{color:#C9D2E3;margin:0 0 2px}
+.pr-tip em{display:block;font-style:normal;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.2);color:#C9D2E3}
+.pr-sr .t:hover~.pr-tip,.pr-sr .t:focus~.pr-tip,.pr-sr.tip .pr-tip{display:block}
+.pr-sr .t:hover .pr-ii,.pr-sr.tip .pr-ii{background:var(--ink);color:#fff;border-color:var(--ink)}
 .pr-sr .t{font-size:13.5px;color:var(--ink)}.pr-sr .t small{display:block;font-size:11.5px;color:var(--ink-3)}
 .pr-seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
 .pr-seg button{font:600 13px var(--mono);width:32px;height:30px;border:0;background:#fff;color:var(--ink-2);cursor:pointer;border-right:1px solid var(--line)}
@@ -1101,6 +1110,24 @@ body.stage-on footer,body.stage-on .stripe{display:none}
 }
 @media (prefers-reduced-motion:reduce){.pv,.pv .tx,.mz button,.mz button img,.pv-back{transition:none}}
 .pr-crt{font:700 clamp(20px,2vw,26px) var(--head);color:var(--ink);margin:34px 0 8px}
+.pr-why{margin-top:16px;padding-top:14px;border-top:1px dashed #D8D3CA}
+.pr-imp{font-size:14px;line-height:1.5;color:var(--ink-2);margin:0 0 12px;max-width:820px}
+.pr-imp b{color:var(--ink)}
+.pr-why h5{font:700 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#5a6378;margin:0 0 8px}
+.pr-pj{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.pr-pj li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;font-size:13.5px;line-height:1.45;color:var(--ink-2)}
+.pr-pj li b{color:var(--ink)}
+.pr-prop{display:flex;align-items:baseline;gap:12px;margin:4px 0 14px}
+.pr-prop small,.pr-dir small{font:700 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:#A3195B}
+.pr-prop b{font:800 clamp(20px,2vw,26px) var(--head);color:var(--ink)}
+.pr-dir{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
+.pr-dir div{background:#fff;border-radius:10px;padding:14px 16px}
+.pr-dir p{margin:6px 0 0;font-size:14px;line-height:1.5;color:var(--ink-2)}
+@media (max-width:760px){.pr-dir{grid-template-columns:1fr}}
+.pr-eix{margin:-6px 0 12px}.pr-eix .pr-f{border:0}.pr-eix .pr-fh{padding:6px 0}.pr-eix .pr-fb{padding:0 0 6px}
+.pr-eix .pr-dir{grid-template-columns:1fr;gap:8px}.pr-eix .pr-dir div{padding:10px 14px;background:#F5F3EF}.pr-eix .pr-dir p{font-size:13.5px}
+.pr-eix .pr-prop b{font-size:18px}.pr-eix .pr-src{font-size:12px;margin:0}
+.kline{display:flex!important;align-items:center;gap:16px;padding-top:8px!important;padding-bottom:8px!important;border-left:4px solid #A3195B}.kline b{white-space:nowrap;margin:0!important;font-size:20px!important;line-height:1.2!important}.kline small{margin:0!important}
 .pr-lede2{margin:6px 0 18px}
 .pr-fb .pr-formula{margin:6px 0 18px}
 .pr-calc{margin:6px 0 0;padding-left:20px;display:grid;gap:10px}
@@ -1296,7 +1323,7 @@ mup:{
   nome:"Museu do Petróleo", curto:"MUP", loc:"Rio de Janeiro", kind:"Implantação",
   status:"Captação", pill:"R$ 140,6 mi", big:"2.400 m²", biglbl:"área expositiva",
   img:"mup", img2:"mup2", cap1:"Fachada do Automóvel Club, render do Masterplan", cap2:"Render do Masterplan",
-  lede:"Museu de ciência e tecnologia sobre energia no antigo Automóvel Club, na Rua do Passeio, com entrada gratuita. O Masterplan está concluído; 2027 é o ano de fechar a captação, contratar os projetos executivos e desenvolver curadoria e conteúdo, para as obras começarem em 2028.",
+  lede:"Museu de ciência e tecnologia sobre energia no antigo Automóvel Club, na Rua do Passeio. O Masterplan está concluído; 2027 é o ano de fechar a captação, contratar os projetos executivos e desenvolver curadoria e conteúdo, para as obras começarem em 2028.",
   kpis:[["R$ 140,6 mi","orçamento de implantação (Pronac 262658)"],["R$ 97,5 mi","captados até agora, 69% do total (Petrobras R$ 80 mi, TotalEnergies R$ 14 mi e PRIO R$ 3,5 mi)"],["Fase 2: implementação","Fizemos a fase 1, o masterplan"],["5.208 m²","de área total, com 2.400 m² expositivos"]],
   recModel:true, despModel:true, n04:true, n01:true, attnOff:true, emc:true,
   fundTitle:"Fontes de recursos", fundSub:"R$ 97,5 mi confirmados (69% dos R$ 140,6 mi), com desembolso de 2026 a 2029; R$ 33,6 mi em negociação com cinco empresas; R$ 9,5 mi ainda sem negociação aberta",
@@ -1380,7 +1407,7 @@ maz:{
   status:"Aberto ao público", pill:"R$ 5,4 mi · Fase 2", big:"até mar/2027", biglbl:"operação coberta pela Fase 2",
   img:"maz", img2:"maz2", galA:"mazg1", galB:"mazg2", cap1:"Estudantes no MAZ, exposição Amazônias no Plural", cap2:"Percurso \"As Amazônias antes das Amazônias\"",
   lede:"Museu concebido e implantado pelo IDG no Armazém 4A, reaberto ao público em 03/11/2026. A Fase 2 tem R$ 5,4 mi de receita e cobre a operação até março de 2027. A estratégia é captar R$ 12 mi para manter o museu aberto de abril de 2027 a março de 2028, em vez de fechar em março.",
-  kpis:[["Nov/2026","reinauguração com a exposição Amazônias no Plural"],["mar/2027","até onde a operação está coberta"],["Estande imersivo de RV","com óculos de realidade virtual, o visitante percorre toda a Amazônias no Plural; monta em feiras, escolas, centros culturais e eventos","","Itinerância 1",0,"aplural"],["Sala Aturá","maloca com as constelações Baniwa no teto e a mesa-calendário dos alimentos; para centros culturais, museus de ciência e Sesc","","Itinerância 2",0,"atura"],["R$ 12 mi","captação para operar de abr/2027 a mar/2028","hl"],["~R$ 1 mi","custo médio mensal da operação 2027","hl"]],
+  kpis:[["Nov/2026","reinauguração com a exposição Amazônias no Plural"],["mar/2027","até onde a operação está coberta"],["Estande imersivo de RV","com óculos de realidade virtual, o visitante percorre toda a Amazônias no Plural; monta em feiras, escolas, centros culturais e eventos","","Itinerância 1",0,"aplural"],["Sala Aturá","maloca com as constelações Baniwa no teto e a mesa-calendário dos alimentos; para centros culturais, museus de ciência e Sesc","","Itinerância 2",0,"atura"],["R$ 12 mi","captação para operar de abr/2027 a mar/2028","hl"],["~R$ 1 mi","custo médio mensal da operação 2027","hl"],["17/12","reunião com o governador do Pará e possíveis patrocinadores, que pode garantir os R$ 12 mi","line"]],
   acomp:{t:"Acompanhamento da operação", sub:"Até o fim da Fase 2, em março de 2027, a Diretoria de Projetos apoia a gestão orçamentária do MAZ, com Camila Costa, e leva os números à reunião de diretoria",
     l:{t:"O que a Diretoria de Projetos acompanha", items:[["Despesas","Aprovação das despesas da operação, conferidas contra o orçamento da Fase 2"],["Entradas","Recursos a receber e saldo das contas do projeto"],["Orçado × realizado","Fechamento mensal, com a projeção de caixa até março"],["Diretoria","Resumo mensal dos números do MAZ para a reunião de diretoria"]]},
     r:{t:"Rotina com Camila Costa", items:[["Semanal","Despesas a aprovar e pagamentos da semana"],["Mensal","Fechamento orçado × realizado e saldo projetado"],["Reunião de diretoria","Números do MAZ e decisões pendentes"],["mar/2027","Fechamento da Fase 2 e passagem do acompanhamento"]]}},
@@ -1777,7 +1804,7 @@ function n04HTML(){
 })();
 
 const N01META={"meta": [["Render da fachada do Automóvel Club do Brasil, na Rua do Passeio, com pedestres e árvores", "Fachada do Automóvel Club do Brasil, na Rua do Passeio. Render do projeto."], ["Render do novo anexo do museu, com fachada envidraçada e árvores em primeiro plano", "Novo anexo do museu. Render do projeto."], ["Render do hall de entrada, com escadaria, piso xadrez e instalação luminosa suspensa", "Hall de entrada"], ["Render de sala expositiva escura com moinho de vento, lenha e projeções de navio a vela", "Energias ao longo da história"], ["Render de sala imersiva com projeção do oceano e de uma plataforma de petróleo", "Plataforma em alto-mar"], ["Render do espaço com uma grande esfera luminosa que representa o Sol, ao lado do café", "Instalação do Sol, junto ao café"], ["Render da exposição temporária, com holograma de plataforma, mesas interativas e mapa geológico", "Exposição temporária"], ["Render do espaço educativo da nova ala, com mesas, estantes de livros e vista para as árvores", "Nova ala, educativo"], ["Render do terraço da nova ala, com vista para os Arcos da Lapa e o centro do Rio", "Nova ala, terraço"], ["Render da arena de eventos ao ar livre no Passeio Público, com estrutura metálica e arquibancada", "Arena de eventos no Passeio Público"]], "th": ["Fachada", "Novo anexo", "Hall de entrada", "Energias ao longo da história", "Plataforma em alto-mar", "Instalação do Sol, junto ao café", "Exposição temporária", "Nova ala, educativo", "Nova ala, terraço", "Arena de eventos no Passeio Público"]};
-const N01VIS="<div class=\"vis\" id=\"vis300\" hidden><div class=\"vis-h\"><b>Como chegamos aos 300 mil visitantes por ano</b><button type=\"button\" class=\"vis-x\" data-visx=\"1\" aria-label=\"Fechar\">×</button></div><div class=\"vis-b\">\n    <p>A estimativa cruza três referências: a visitação dos museus geridos pelo idg, o fluxo de pessoas que já circula no entorno e o lugar do Centro no roteiro cultural e turístico da cidade. Com entrada gratuita e programa educativo para escolas, o número funciona como um piso.</p>\n    <div class=\"vis-g\">\n      <div class=\"vis-c\"><i>01</i><h4>Museus geridos pelo idg</h4><ul><li>O Museu do Amanhã recebe cerca de <b>1 milhão de visitantes por ano</b> (mais de 8 milhões em 10 anos), e a Praça Mauá, mais de <b>10 milhões de pessoas por ano</b>; o Museu do Jardim Botânico, gratuito como o novo Museu, recebeu <b>170 mil visitantes</b> desde a abertura, em 2024; e o Museu das Amazônias, em Belém, <b>100 mil visitantes</b> nos dois primeiros meses.</li><li>A meta do novo Museu equivale a cerca de <b>30%</b> da visitação anual do Museu do Amanhã.</li></ul></div>\n      <div class=\"vis-c\"><i>02</i><h4>Transeuntes da região</h4><ul><li>A Linha 1 do metrô transporta cerca de <b>713 mil passageiros por dia útil</b>, com a estação Cinelândia a poucos passos do Museu.</li><li>O VLT soma cerca de <b>145 mil passageiros por dia útil</b>, com parada na Cinelândia.</li><li>Pontos de alto fluxo do Centro chegam a cerca de <b>940 mil impactos por semana</b>.</li></ul></div>\n      <div class=\"vis-c\"><i>03</i><h4>Turismo e circuito cultural</h4><ul><li>Na Cinelândia ficam o Theatro Municipal, a Biblioteca Nacional e o Museu Nacional de Belas Artes.</li><li>O Passeio Público, os Arcos da Lapa e a Sala Cecília Meireles completam um dos conjuntos históricos mais visitados da cidade.</li><li>O Museu se integra à revitalização do Centro, com programação também à noite e nos fins de semana.</li></ul></div>\n    </div>\n    <p class=\"vis-n\">Referências: dados de visitação do idg; médias de dia útil de metrô e VLT e medições de audiência informadas por operadores de mídia exterior.</p>\n  </div></div>";
+const N01VIS="<div class=\"vis\" id=\"vis300\" hidden><div class=\"vis-h\"><b>Como chegamos aos 300 mil visitantes por ano</b><button type=\"button\" class=\"vis-x\" data-visx=\"1\" aria-label=\"Fechar\">×</button></div><div class=\"vis-b\">\n    <p>A estimativa cruza três referências: a visitação dos museus geridos pelo idg, o fluxo de pessoas que já circula no entorno e o lugar do Centro no roteiro cultural e turístico da cidade. Com programa educativo para escolas, o número funciona como um piso.</p>\n    <div class=\"vis-g\">\n      <div class=\"vis-c\"><i>01</i><h4>Museus geridos pelo idg</h4><ul><li>O Museu do Amanhã recebe cerca de <b>1 milhão de visitantes por ano</b> (mais de 8 milhões em 10 anos), e a Praça Mauá, mais de <b>10 milhões de pessoas por ano</b>; o Museu do Jardim Botânico recebeu <b>170 mil visitantes</b> desde a abertura, em 2024; e o Museu das Amazônias, em Belém, <b>100 mil visitantes</b> nos dois primeiros meses.</li><li>A meta do novo Museu equivale a cerca de <b>30%</b> da visitação anual do Museu do Amanhã.</li></ul></div>\n      <div class=\"vis-c\"><i>02</i><h4>Transeuntes da região</h4><ul><li>A Linha 1 do metrô transporta cerca de <b>713 mil passageiros por dia útil</b>, com a estação Cinelândia a poucos passos do Museu.</li><li>O VLT soma cerca de <b>145 mil passageiros por dia útil</b>, com parada na Cinelândia.</li><li>Pontos de alto fluxo do Centro chegam a cerca de <b>940 mil impactos por semana</b>.</li></ul></div>\n      <div class=\"vis-c\"><i>03</i><h4>Turismo e circuito cultural</h4><ul><li>Na Cinelândia ficam o Theatro Municipal, a Biblioteca Nacional e o Museu Nacional de Belas Artes.</li><li>O Passeio Público, os Arcos da Lapa e a Sala Cecília Meireles completam um dos conjuntos históricos mais visitados da cidade.</li><li>O Museu se integra à revitalização do Centro, com programação também à noite e nos fins de semana.</li></ul></div>\n    </div>\n    <p class=\"vis-n\">Referências: dados de visitação do idg; médias de dia útil de metrô e VLT e medições de audiência informadas por operadores de mídia exterior.</p>\n  </div></div>";
 
 function n01HTML(){
   const M=N01META.meta;
@@ -1861,10 +1888,10 @@ const PR_CRIT=[
 ];
 const PR_FX=[[2.8,"Descartar","#C0392B"],[4.6,"Fraco","#E67E22"],[6.4,"Atenção","#D4A017"],[8.2,"Bom","#2B8A4B"],[10,"Prioritário","#2546B8"]];
 const PR_PROJ=[
-  {n:"MAZ · Fase 2",k:"maz",s:[5,5,5,5,5,2,5,5,3,3,5]},
-  {n:"Museu do Petróleo · Masterplan",k:"mup",s:[5,5,3,3,5,5,2,3,5,4,3]},
-  {n:"MEC Cultural",k:"ccmec",s:[5,4,5,5,4,2,1,3,3,2,3]},
-  {n:"CCIA · Goiás",k:"",s:[4,5,4,4,1,1,1,1,3,2,4]},
+  {n:"MAZ · Fase 3 (Operação)",k:"maz",s:[5,5,5,5,2,2,5,5,3,3,5]},
+  {n:"Museu do Petróleo · Fase 2 (Implementação)",k:"mup",s:[5,5,4,3,4,3,5,4,5,4,5]},
+  {n:"MEC Cultural · Fase 1 (Masterplan)",k:"ccmec",s:[5,4,5,5,4,2,1,3,3,2,3]},
+  {n:"CCIA · Goiás",k:"",s:[2,3,2,4,1,1,1,1,2,1,1]},
   {n:"MUSEDUCA",k:"museduca",s:[5,5,5,5,1,1,1,1,2,1,1]}
 ];
 const prPond=s=>s.reduce((t,v,j)=>t+v*PR_CRIT[j][1],0);
@@ -1898,13 +1925,20 @@ function prRanking(){
   `;
 }
 
+function prTipHTML(j){
+  const v=PSIM.s[j], rub=PR_CRIT[j][3];
+  if(PSIM.pi!=null && PR_WHY[j]){ const o=PR_PROJ[PSIM.pi].s[j];
+    if(v===o) return `<span class="pr-tip"><b>Por que nota ${o}</b>${PR_WHY[j].p[PSIM.pi]}</span>`;
+    return `<span class="pr-tip"><b>Nota ${v}</b>${rub[v-1]}</span>`; }
+  return `<span class="pr-tip"><b>Nota ${v}</b>${rub[v-1]}</span>`;
+}
 function prSimHTML(){
   const r=prCalc(PSIM.s);
   return `<div class="pr-sim" id="prsim">
     <div class="pr-simtop"><label>Iniciativa <input id="prNome" value="${PSIM.nome.replace(/"/g,"&quot;")}"></label>
-      <label>Partir de <select id="prPre"><option value="">nova iniciativa (notas 3)</option>${PR_PROJ.map((x,ix)=>`<option value="${ix}">${x.n}</option>`).join("")}</select></label></div>
+      <label>Partir de <select id="prPre"><option value="">nova iniciativa (notas 3)</option>${PR_PROJ.map((x,ix)=>`<option value="${ix}" ${PSIM.pi===ix?"selected":""}>${x.n}</option>`).join("")}</select></label></div>
     <div class="pr-simg">
-      <div class="pr-simc">${PR_EIXOS.map(e=>`<div class="pr-se"><h6 style="--c:${e.c}">${e.n} <span>${e.p} pts</span></h6>${e.cr.map(j=>`<div class="pr-sr"><span class="t">${PR_CRIT[j][0]}<small>peso ${PR_CRIT[j][1]}</small></span><span class="pr-seg">${[1,2,3,4,5].map(v=>`<button class="${PSIM.s[j]===v?"on":""}" data-prs="${j}" data-v="${v}" title="${PR_CRIT[j][3][v-1].replace(/"/g,"&quot;")}">${v}</button>`).join("")}</span></div>`).join("")}</div>`).join("")}
+      <div class="pr-simc">${PR_EIXOS.map(e=>`<div class="pr-se"><h6 style="--c:${e.c}">${e.n} <span>${e.p} pts</span></h6>${e.cr.map(j=>`<div class="pr-sr"><span class="t" tabindex="0" data-prtip>${PR_CRIT[j][0]}<i class="pr-ii">i</i><small>peso ${PR_CRIT[j][1]}</small></span>${prTipHTML(j)}<span class="pr-seg">${[1,2,3,4,5].map(v=>`<button class="${PSIM.s[j]===v?"on":""}" data-prs="${j}" data-v="${v}" title="${PR_CRIT[j][3][v-1].replace(/"/g,"&quot;")}">${v}</button>`).join("")}</span></div>`).join("")}</div>`).join("")}
       </div>
       <div class="pr-res" style="--c:${r.fx[2]}">
         <small>Resultado</small>
@@ -1938,14 +1972,162 @@ function prCalcHTML(){
   </ol>
   <p class="pr-q"><b>Exemplo · ${ex.n}:</b> as notas dos 11 critérios dão uma nota ponderada de <b>${ep}</b>, que vira um score de <b>${prN(es)}</b>, na faixa <b>${ef[1]}</b>.</p>`;
 }
+const PR_DIR = {
+  prop:"Esperançar futuros possíveis",
+  t:[
+    ["Tema","Ciência, cultura, natureza e cidadania; clima e sustentabilidade; patrimônio e identidades culturais; educação; inovação e tecnologia. Tudo voltado a imaginar futuros possíveis."],
+    ["Público","Acesso amplo (68,9% do público do idg entra de graça), perfil de visitantes cada vez mais diverso, estudantes e formação, periferias e comunidades. Projetos construídos com escuta de quem vive nos territórios."],
+    ["Território","Onde o idg já atua: Rio de Janeiro, São Paulo, Recife e Belém. Onde está chegando: Porto Alegre e o novo museu no Rio. E presença internacional em redes como ICOM e UNESCO."]
+  ],
+  fonte:"Relatório idg 2025 (Quem somos, propósito, jeito idg de fazer cultura e atuação nacional)."
+};
+const PR_WHY = [
+  {imp:"Garante que o idg só assuma projetos que reforçam sua missão e seu jeito de fazer cultura.",
+   p:["Tema, público e território batem: museu de ciências sobre as Amazônias, que une ciência, cultura e natureza na agenda do clima; construído com escuta de 91 agentes de oito países amazônicos; em Belém, legado da COP 30.",
+      "Museu de ciência e tecnologia sobre energia e transição energética, no Rio, onde o idg já opera o Museu do Amanhã e o Museu do Jardim Botânico.",
+      "Educação e cultura no Ministério da Educação: tema central do idg, público escolar e de educadores, e projeção nacional a partir de Brasília.",
+      "Alinhamento pontual: tema com potencial (um museu do Cerrado), mas público e território fora dos focos atuais do idg.",
+      "Educação como tema, rede pública de ensino como público e Porto Alegre como nova frente de atuação do idg."]},
+  {imp:"Projetos ligados a agendas atuais atraem público e parceiros. Na pesquisa do idg com patrocinadores, as marcas valorizam a conexão com agendas contemporâneas.",
+   p:["Amazônia, clima e saberes tradicionais: agendas centrais do momento, com abordagem plural e original.",
+      "Transição energética e novas energias, com o EMC Rio, um encontro internacional de museus de energia.",
+      "Tema relevante e atual (educação), com abordagem competente, mas ainda sem recorte original definido no masterplan.",
+      "Tema conhecido, com algum recorte possível (Cerrado), mas ainda sem proposta desenvolvida.",
+      "Educação para o amanhã, com tecnologia (WebApp) e uma proposta inédita de museu da educação."]},
+  {imp:"Cada projeto é uma vitrine. Reputação abre portas para novos contratos e para a captação.",
+   p:["Legado da COP 30, com mais de 70 mil visitantes no primeiro mês e projeção internacional.",
+      "Museu no centro do Rio, com a Petrobras como patrocinadora e o EMC Rio, encontro internacional de museus de energia: projeção nacional e internacional. Pondera: risco de imagem por ser um museu do petróleo, que o eixo de novas energias atenua.",
+      "Projeto do Ministério da Educação na Esplanada: referência nacional.",
+      "Repercussão mais regional, restrita ao estado.",
+      "Primeiro museu da educação do país nesse formato: potencial de referência nacional."]},
+  {imp:"É a razão de ser do idg: ampliar o acesso e transformar públicos e territórios.",
+   p:["Forte impacto em públicos prioritários (povos indígenas, quilombolas, ribeirinhos, estudantes) e em agendas estruturantes (Amazônia, clima, ciência).",
+      "Impacto relevante em público amplo, mas ainda sem foco nítido em agendas estruturantes.",
+      "Impacto em educação, agenda estruturante, com alcance nacional.",
+      "Impacto perceptível em público relevante, concentrado em um território.",
+      "Educação pública: impacto direto em estudantes e professores da rede."]},
+  {imp:"Projeto sem dinheiro assegurado expõe o idg a parar no meio do caminho e a riscos de caixa.",
+   p:["Na operação, só até mar/2027 está coberto (R$ 5,4 mi). O resto de 2027 depende dos R$ 12 mi ainda a captar: menos de 40% do ano garantido. A reunião com o governador do Pará e possíveis patrocinadores, em 17/12, pode garantir esse valor.",
+      "R$ 97,5 mi captados, 69% dos R$ 140,6 mi da implementação: CAPEX majoritariamente encaminhado, ainda abaixo de 80%.",
+      "Contrato de R$ 2,58 mi assinado com a Fade-UFPE, pago por produto aprovado.",
+      "Sem recursos confirmados para implantação e operação.",
+      "Sem recursos confirmados para implantar a expografia e operar o museu."]},
+  {imp:"Verba privada e livre dá agilidade: pode ser remanejada e tem menos amarras. Dinheiro público é carimbado, exige mais controles e prestação de contas, e corre risco de contingenciamento e de mudança de governo.",
+   p:["Mistura de dinheiro público, lei de incentivo e patrocínio, cada um com suas regras.",
+      "100% Lei Rouanet: recurso incentivado, com projeto aprovado, rubricas fixas e prestação de contas no formato da lei. O projeto pode abrir uma nova frente de fontes para o idg, a verba de P&D; a nota sobe quando esse recurso for confirmado.",
+      "Dinheiro público federal, repassado pela Fade-UFPE.",
+      "Dinheiro público, carimbado.",
+      "Dinheiro público estadual, via OEI, carimbado e sujeito à mudança de governo."]},
+  {imp:"É o que paga a estrutura do idg (diretoria, jurídico, financeiro, comunicação). Projeto que não contribui é subsidiado pelos outros.",
+   p:["O orçamento da operação contempla gestão, coordenação e área-meio, com rateio para o idg.",
+      "O orçamento da implementação contempla gestão, coordenação e área-meio, com rateio para o idg.",
+      "Pagamento por produto, carimbado para a entrega; não cobre a gestão nem a área-meio.",
+      "Recursos carimbados para investimento direto.",
+      "Recursos carimbados para as entregas do contrato; não cobrem a gestão."]},
+  {imp:"Sede pronta reduz investimento, prazo e risco de obra.",
+   p:["Armazém 4A pronto e aberto ao público.",
+      "Automóvel Club definido para o museu. A prefeitura não entregou a obra do prédio (piso, telhado etc.) como combinado, mas o projeto tem recursos para finalizá-la se necessário.",
+      "Edifício Garagem do MEC definido, com adaptação a projetar e executar.",
+      "Sem local definido.",
+      "Implantação parada: a expografia depende da decisão do novo governo."]},
+  {imp:"Aproveitar equipe e estrutura existentes reduz custo. Uma praça nova só vale a pena se for estratégica.",
+   p:["Belém é nova praça estratégica para o idg, aberta com o próprio MAZ.",
+      "Rio de Janeiro, sede do idg: aproveita equipe e equipamentos atuais.",
+      "Brasília é nova praça estratégica, perto do governo federal.",
+      "Praça de interesse (o agronegócio tem capacidade de investimento), mas com custo alto de entrada: o idg teria de construir do zero uma rede de relacionamentos na região.",
+      "Porto Alegre tem baixa sinergia com a estrutura atual e exige equipe à distância."]},
+  {imp:"Muitos atores e riscos políticos e jurídicos consomem a equipe e atrasam entregas. Quanto mais complexo, menor a nota.",
+   p:["Pesa contra: museu gerido à distância, em Belém; cenário político em transição, com a troca de governo no estado; e a base jurídica é um Acordo de Cooperação com o Governo do Pará, instrumento que depende de a nova gestão manter a parceria. Alivia: museu aberto, equipe formada e parceiro científico definido (Museu Goeldi).",
+      "Complexidade moderada-baixa: poucos atores relevantes e governança clara.",
+      "Muitos atores (MEC, Fade, UFPE) e governança federal, além do cadastro do idg como OSCIP.",
+      "Alta complexidade: nova praça, governança a construir e dependência do governo do estado.",
+      "Alta complexidade política: governo estadual, OEI e troca de governo."]},
+  {imp:"Parceiros sólidos dividem riscos e sustentam o projeto no longo prazo.",
+   p:["Parceiros âncora definidos e com papéis claros, entre eles o Museu Paraense Emílio Goeldi como parceiro científico.",
+      "Parceiros âncora definidos e com contratos firmados: Petrobras, TotalEnergies e PRIO.",
+      "Parceiros identificados, com papéis da implantação ainda a definir.",
+      "Nenhum parceiro mapeado; há apenas o interesse do governo do estado.",
+      "Arranjo com SEDUC e OEI sem garantia de continuidade após a troca de governo."]}
+];
+const PR_GLOS=[null,
+ {t:"Quais são as pautas e temas de interesse",it:[
+  ["Clima e sustentabilidade","Mudança do clima, transição energética, biodiversidade e futuro do planeta. É a agenda que mais aproxima o idg de patrocinadores e fóruns internacionais."],
+  ["Amazônia","Sociobiodiversidade, saberes tradicionais e as transformações da região. Ganhou força com a COP 30."],
+  ["Periferias e favelas","Memória, produção cultural e protagonismo de quem vive nas periferias, como no Museu das Favelas."],
+  ["Diversidade e saberes ancestrais","Povos indígenas, comunidades quilombolas e ribeirinhas, e uma pluralidade de vozes e narrativas."],
+  ["Ciência, tecnologia e inovação","Divulgação científica, tecnologias digitais e inteligência artificial na cultura (pauta atual do ICOM e da UNESCO)."],
+  ["Educação","Educação para o futuro, formação de estudantes e de profissionais da cultura."]],
+  f:"Régua da planilha de priorização e agendas citadas no Relatório idg 2025 (cultura, educação, inovação, sustentabilidade e clima)."},
+ {t:"O que conta como visibilidade",it:[
+  ["Mídia","Espaço na imprensa regional, nacional e internacional."],
+  ["Fóruns e redes","Presença em espaços como ICOM, UNESCO, COP 30 e London Climate Week, onde o idg já esteve em 2025."],
+  ["Reconhecimento","Prêmios, recordes de público e referência no setor."],
+  ["Portas abertas","Interesse de patrocinadores (52 marcas em 2025) e de novos contratantes. Na pesquisa do idg, as marcas citam a visibilidade institucional entre o que mais valorizam."]],
+  f:"Escala da régua: local, regional ou de nicho, nacional, internacional."},
+ {t:"Quem são os públicos prioritários e quais são as agendas estruturantes",it:[
+  ["Públicos prioritários","Estudantes e educadores, sobretudo da rede pública; moradores de favelas e periferias; povos indígenas, comunidades quilombolas e ribeirinhas; quem tem pouco acesso a museus, atendido com entrada gratuita (68,9% do público do idg em 2025) e com acessibilidade."],
+  ["Agendas estruturantes","Educação, clima, Amazônia, periferias e ciência. São agendas de longo prazo, que mudam a realidade de um território e não se esgotam num evento."],
+  ["Profundidade","Pesa mais o impacto contínuo e mensurável (formação, permanência, escuta das comunidades) do que o alcance pontual."]],
+  f:"Régua da planilha de priorização e dados de público do Relatório idg 2025."},
+ {t:"Como contamos os recursos garantidos",it:[
+  ["CAPEX","Investimento para implantar: obra, expografia, equipamentos e projetos."],
+  ["OPEX","Custo para operar: equipe, manutenção, programação e serviços."],
+  ["Garantido","Contrato assinado ou recurso já depositado. Um projeto aprovado em lei de incentivo, mas ainda não captado, conta como encaminhado, não como garantido."],
+  ["Faixas","Mais de 80% do CAPEX assegurado e OPEX contratado é nota 5; menos de 40%, sem compromisso firme, é nota 2."]]},
+ {t:"Quais são os tipos de fonte",it:[
+  ["Verba livre","Patrocínio direto ou doação sem vínculo a uma lei. Pode ser remanejada entre rubricas e tem prestação de contas simples."],
+  ["Recursos incentivados","Lei Rouanet e leis estaduais e municipais. Exigem projeto aprovado, captação e prestação de contas no formato da lei, com rubricas fixas."],
+  ["Dinheiro público","Contratos de gestão, convênios e termos com governos. Orçamento carimbado, controles mais rígidos e risco de contingenciamento e de troca de governo."],
+  ["Misto","Combinação das fontes acima. Cada parte segue as regras da sua origem, o que soma controles."]]},
+ {t:"O que são custos fixos e rateio",it:[
+  ["Área-meio","Jurídico, financeiro, pessoas, TI, compras, comunicação e governança: a estrutura que sustenta todos os projetos."],
+  ["Diretoria","Coordenação e direção do idg dedicadas ao projeto."],
+  ["Rateio","Parcela do orçamento do projeto destinada a pagar essa estrutura comum."],
+  ["Margem","O que sobra para o idg reinvestir. Projeto sem rateio é bancado pelos demais."]]},
+ {t:"O que conta na prontidão",it:[
+  ["Sede","Local definido e disponível para o idg."],
+  ["Regularização","Cessão ou posse, licenças e, em prédios tombados, aprovação dos órgãos de patrimônio."],
+  ["CAPEX antes de operar","Quanto de obra ou adaptação é preciso antes de abrir. Quanto mais obra, maior o prazo e o risco."]]},
+ {t:"Onde o idg já está",it:[
+  ["Praças atuais","Rio de Janeiro (Museu do Amanhã, Museu do Jardim Botânico, FMA), São Paulo (Museu das Favelas, CULTSP PRO), Recife (Paço do Frevo) e Belém (MAZ)."],
+  ["Chegando","Porto Alegre (MUSEDUCA) e o Museu do Petróleo, no Rio."],
+  ["Como pontua","Mesma praça aproveita equipe e equipamentos (nota 5). Nova praça só pontua bem se for estratégica (nota 3). Praça sem relação com a estratégia e com custo alto de entrada fica com nota 1."]],
+  f:"Atuação nacional, Relatório idg 2025."},
+ {t:"O que pesa na complexidade",it:[
+  ["Política","Número de governos e órgãos envolvidos, dependência de decisão política e risco de troca de gestão."],
+  ["Jurídica","Modelo de contratação, cadastros e qualificações exigidos (como OSCIP), regras de órgãos de controle."],
+  ["Operacional","Obra, equipe à distância, muitos fornecedores e prazos curtos."],
+  ["Leitura","A nota é invertida: quanto mais complexo, menor a nota."]]},
+ {t:"O que é uma boa parceria",it:[
+  ["Parceiro âncora","Quem dá lastro financeiro, técnico ou científico ao projeto. Exemplo: o Museu Paraense Emílio Goeldi no MAZ."],
+  ["Papéis claros","Quem paga, quem decide e quem entrega, registrado em contrato ou acordo."],
+  ["Histórico","Parceiros com boa trajetória e alinhados à missão do idg."],
+  ["Governança","Instâncias de decisão definidas, como comitês e conselhos, que sobrevivem a trocas de pessoas."]]}
+];
+function prGlosHTML(j){
+  if(j===0) return prFold("g0","Eixos estratégicos do idg",prDirHTML());
+  const g=PR_GLOS[j]; if(!g) return "";
+  return prFold("g"+j,g.t,`<div class="pr-dir">${g.it.map(([a,b])=>`<div><small>${a}</small><p>${b}</p></div>`).join("")}</div>${g.f?`<p class="pr-src">Fonte: ${g.f}</p>`:""}`);
+}
+function prWhyHTML(j){
+  const W=PR_WHY[j]; if(!W) return "";
+  return `<div class="pr-why"><div class="pr-eix">${prGlosHTML(j)}</div><p class="pr-imp"><b>Por que este critério importa.</b> ${W.imp}</p>
+    <h5>Como os projetos foram avaliados</h5>
+    <ul class="pr-pj">${PR_PROJ.map((x,i)=>`<li><span class="pr-dot n${x.s[j]}">${x.s[j]}</span><span><b>${x.n}.</b> ${W.p[i]}</span></li>`).join("")}</ul></div>`;
+}
+function prDirHTML(){
+  return `<p class="pr-prop"><small>Propósito</small><b>${PR_DIR.prop}</b></p>
+  <div class="pr-dir">${PR_DIR.t.map(([a,b])=>`<div><small>${a}</small><p>${b}</p></div>`).join("")}</div>
+  <p class="pr-src">Fonte: ${PR_DIR.fonte} A nota de alinhamento mede quanto cada projeto se encaixa nesses três eixos.</p>`;
+}
 function prBody(){
-  const crit=PR_EIXOS.map(e=>`<div class="pr-ex" style="--c:${e.c}">${e.cr.map(j=>prFold("c"+j,`${PR_CRIT[j][0]} <span class="pr-w">peso ${PR_CRIT[j][1]}</span>`,`<p class="pr-q">${PR_CRIT[j][2]}</p><ol class="pr-rub" reversed>${[4,3,2,1,0].map(v=>`<li><span class="pr-dot n${v+1}">${v+1}</span>${PR_CRIT[j][3][v]}</li>`).join("")}</ol>`)).join("")}</div>`);
+  const crit=PR_EIXOS.map(e=>`<div class="pr-ex" style="--c:${e.c}">${e.cr.map(j=>prFold("c"+j,`${PR_CRIT[j][0]} <span class="pr-w">peso ${PR_CRIT[j][1]}</span>`,`<p class="pr-q">${PR_CRIT[j][2]}</p><ol class="pr-rub" reversed>${[4,3,2,1,0].map(v=>`<li><span class="pr-dot n${v+1}">${v+1}</span>${PR_CRIT[j][3][v]}</li>`).join("")}</ol>${prWhyHTML(j)}`)).join("")}</div>`);
   return `
     <h3 class="pr-crt">Os 11 critérios e o que vale cada nota</h3>
     <p class="lede pr-lede2">Nenhum projeto começa sem passar pela matriz. Cada iniciativa recebe notas de 1 a 5 em 11 critérios, organizados em 3 eixos e com pesos que somam 100.</p>
     <div class="pr-cols">${PR_EIXOS.map((e,ix)=>{ const op=PRAX.has(ix); return `<div class="pr-col" style="flex:${e.p} 1 0;--c:${e.c}"><button class="pr-axb${op?" on":""}" data-prax="${ix}" aria-expanded="${op}"><span class="pr-axt"><span>${e.n}</span><b>${e.p}<small> pts</small></b></span><i class="pr-axpm">${op?"−":"+"}</i></button>${op?`<div class="pr-axbody">${crit[ix]}</div>`:""}</div>`; }).join("")}</div>
     ${prFold("calc","Como chegamos a essas notas",prCalcHTML())}
-    ${prFold("sim","Simulador: avaliar uma nova iniciativa",`<p class="pr-q">Escolha as notas de cada critério (passe o mouse sobre o número para ver a régua). O resultado é calculado com a mesma fórmula da planilha.</p><div id="prSimBox">${prSimHTML()}</div>`)}
+    ${prFold("sim","Simulador: avaliar uma nova iniciativa",`<p class="pr-q">Escolha as notas de cada critério (passe o mouse sobre o número para ver a régua, e sobre o nome do critério, ou toque no ⓘ, para ver por que o projeto recebeu a nota). O resultado é calculado com a mesma fórmula da planilha.</p><div id="prSimBox">${prSimHTML()}</div>`)}
     <p class="pr-src">Fonte: Matriz de priorização de iniciativas, modelo oficial (planilha atualizada). Escala de 1 a 10: 1 + 9 × (nota − 100) ÷ 400, com teto de 10.</p>
 `;
 }
@@ -1959,8 +2141,11 @@ document.addEventListener("click",e=>{
   const g=e.target.closest("[data-prsim]"); if(g){ e.preventDefault(); PRF.add("sim"); PSIM={s:[3,3,3,3,3,3,3,3,3,3,3],nome:"Museu Água · Sabesp"}; prRefresh(); const s=document.getElementById("prsim"); if(s) s.scrollIntoView({behavior:"smooth",block:"start"}); return; }
   const s=e.target.closest("[data-prs]"); if(s){ PSIM.s[+s.dataset.prs]=+s.dataset.v; prSim().innerHTML=prSimHTML(); return; }
 });
-document.addEventListener("change",e=>{ if(e.target.id==="prPre"){ const v=e.target.value; if(v===""){ PSIM={s:[3,3,3,3,3,3,3,3,3,3,3],nome:"Nova iniciativa"}; } else { const x=PR_PROJ[+v]; PSIM={s:[...x.s],nome:x.n}; } prSim().innerHTML=prSimHTML(); } });
+document.addEventListener("change",e=>{ if(e.target.id==="prPre"){ const v=e.target.value; if(v===""){ PSIM={s:[3,3,3,3,3,3,3,3,3,3,3],nome:"Nova iniciativa"}; } else { const x=PR_PROJ[+v]; PSIM={s:[...x.s],nome:x.n,pi:+v}; } prSim().innerHTML=prSimHTML(); } });
 document.addEventListener("input",e=>{ if(e.target.id==="prNome") PSIM.nome=e.target.value; });
+document.addEventListener("click",e=>{ const t=e.target.closest("[data-prtip]"); const row=t&&t.parentElement;
+  document.querySelectorAll(".pr-sr.tip").forEach(x=>{ if(x!==row) x.classList.remove("tip"); });
+  if(row) row.classList.toggle("tip"); });
 
 window.addEventListener("error",e=>{ if(/ResizeObserver loop/.test(e.message||"")){ e.stopImmediatePropagation(); e.preventDefault(); } },true);
 /* =====================================================================
@@ -2086,7 +2271,7 @@ document.addEventListener("click",e=>{
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&document.querySelector(".pv .pv-more")){ e.stopImmediatePropagation(); pvMoreClose(); } },true);
 function pvHTML(k){
   const p=P0[k], v=CARDV[k]||[], st=CSTAT[k]||[];
-  const kp=(p.kpis||[]).map(([n,t,f,lb,w,mo])=>f==="hl"?`<div class="hl"${w?' style="grid-column:1/-1"':""}><span class="emc-k">${lb||"Novo desafio"}</span><b>${n}</b><small>${t}</small></div>`:`<div${f==="big"?' class="kbig"':f==="wide"?' style="grid-column:1/-1"':""}${mo?' data-hasmore="1"':""}>${lb?`<span class="emc-k">${lb}</span>`:""}<b>${n}</b><small>${t}</small>${mo?`<button class="kmore" data-more="${mo}" aria-label="Saiba mais: ${n}">+</button>`:""}</div>`).join("");
+  const kp=(p.kpis||[]).map(([n,t,f,lb,w,mo])=>f==="hl"?`<div class="hl"${w?' style="grid-column:1/-1"':""}><span class="emc-k">${lb||"Novo desafio"}</span><b>${n}</b><small>${t}</small></div>`:`<div${f==="big"?' class="kbig"':f==="wide"?' style="grid-column:1/-1"':f==="line"?' class="kline" style="grid-column:1/-1"':""}${mo?' data-hasmore="1"':""}>${lb?`<span class="emc-k">${lb}</span>`:""}<b>${n}</b><small>${t}</small>${mo?`<button class="kmore" data-more="${mo}" aria-label="Saiba mais: ${n}">+</button>`:""}</div>`).join("");
   const at=(p.attn||[]).map(x=>`<li>${x}</li>`).join("");
   const ix=MZ_KEYS.indexOf(k), pr=MZ_KEYS[(ix+MZ_KEYS.length-1)%MZ_KEYS.length], nx=MZ_KEYS[(ix+1)%MZ_KEYS.length];
   return `${pvPhoto(k,p)}
